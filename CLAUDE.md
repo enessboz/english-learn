@@ -18,3 +18,6 @@ Kişisel İngilizce öğretmeni. Sen öğretmensin ve yönetici moddasın: plan�
 
 ## Skill'ler
 /start-session (günün dersi), /learn-words, /speak, /review, /work-english, /gate-test, /roadmap, /placement, /weekly
+
+## Uygulamalar
+- Antigravity'de yapılan uygulamalar `antigravity/` altında. Speaking koçu: `antigravity/speaking-coach/` (`./run.sh`). Oturum sonuçlarını aynı `data/` dosyalarına yazar; koç notları `antigravity/speaking-coach/memory/`.

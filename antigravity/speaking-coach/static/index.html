@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaking Coach</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<!-- HOME -->
+<section id="home" class="view">
+  <header class="top">
+    <div>
+      <h1>Speaking Coach</h1>
+      <p class="muted" id="chapterLine">…</p>
+    </div>
+    <div class="streak" title="Ardışık çalışma günü"><span id="streakNo">0</span><small>gün seri</small></div>
+  </header>
+
+  <div class="days" id="days" aria-label="Son 14 gün"></div>
+
+  <div id="keyWarn" class="card warn hidden">
+    API anahtarı bulunamadı. <code>.env</code> dosyasına <code>ANTHROPIC_API_KEY=...</code> ekleyip sunucuyu yeniden başlat.
+  </div>
+
+  <div class="card mission">
+    <p class="eyebrow" id="missionEyebrow">Bugünün görevi</p>
+    <h2 id="missionTitle">…</h2>
+    <p id="missionGoal"></p>
+    <p class="muted small" id="missionPhrases"></p>
+    <div class="row">
+      <button class="primary big" id="startBtn">🎙️ Konuşmaya başla <small>~15 dk</small></button>
+      <button class="ghost" id="shortBtn" title="Motivasyonun düşük günler için: seriyi bozma">⚡ Az vaktim var <small>5 dk</small></button>
+    </div>
+    <p class="muted small" id="nextFocus"></p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <p class="eyebrow">Bugün tekrar edilecek kelimeler</p>
+      <div id="dueList" class="chips"></div>
+      <p class="muted small">Koç bunları sohbete kendiliğinden yerleştirir. Kullanmaya çalış.</p>
+    </div>
+    <div class="card">
+      <p class="eyebrow">Son oturumlar</p>
+      <ul id="historyList" class="history"></ul>
+    </div>
+  </div>
+
+  <details class="card">
+    <summary>Başka bir senaryo seç</summary>
+    <div id="scenarioList" class="scenarios"></div>
+  </details>
+
+  <details class="card">
+    <summary>Ayarlar</summary>
+    <label>Koçun konuşma hızı <input type="range" id="rate" min="0.6" max="1.2" step="0.05"> <span id="rateVal"></span></label>
+    <label>Ses <select id="voice"></select></label>
+    <label><input type="checkbox" id="hideText"> Koçun metnini gizle (dinleme pratiği)</label>
+    <label><input type="checkbox" id="autoSend" checked> Mikrofonu kapatınca otomatik gönder</label>
+  </details>
+</section>
+
+<!-- SESSION -->
+<section id="session" class="view hidden">
+  <header class="top">
+    <div>
+      <p class="eyebrow" id="sTitle"></p>
+      <p class="muted small" id="sIntro"></p>
+    </div>
+    <div class="timer" id="timer">00:00</div>
+  </header>
+
+  <div id="chat" class="chat" aria-live="polite"></div>
+
+  <div class="composer">
+    <div id="interim" class="interim"></div>
+    <div class="row">
+      <button id="micBtn" class="mic" aria-label="Mikrofon">🎙️</button>
+      <input id="textInput" placeholder="Konuş (Space'e basılı tut) ya da yaz…" autocomplete="off">
+      <button id="sendBtn" class="ghost">Gönder</button>
+    </div>
+    <div class="row small">
+      <button id="hintBtn" class="ghost">💡 Takıldım</button>
+      <button id="repeatBtn" class="ghost">🔁 Tekrar söyle</button>
+      <button id="slowBtn" class="ghost">🐢 Yavaş söyle</button>
+      <span class="spacer"></span>
+      <button id="endBtn" class="danger">Bitir ve değerlendir</button>
+    </div>
+    <p id="sttWarn" class="muted small hidden">Bu tarayıcı ses tanımayı desteklemiyor. Chrome veya Safari kullan; şimdilik yazarak devam edebilirsin.</p>
+  </div>
+</section>
+
+<!-- REPORT -->
+<section id="report" class="view hidden">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Oturum raporu</p>
+      <h2 id="rTitle"></h2>
+    </div>
+    <div class="score"><span id="rScore">–</span><small>/10</small></div>
+  </header>
+  <div class="card"><p id="rSummary"></p><p class="muted small" id="rStats"></p></div>
+  <div class="card"><p class="eyebrow">İyi yaptıkların</p><ul id="rStrengths"></ul></div>
+  <div class="card"><p class="eyebrow">Düzeltmeler — doğru halini sesli tekrar et</p><div id="rCorrections"></div></div>
+  <div class="grid2">
+    <div class="card"><p class="eyebrow">Daha doğal söyleyiş</p><ul id="rUpgrade"></ul></div>
+    <div class="card"><p class="eyebrow">Yeni kelimeler (tekrar listesine eklendi)</p><ul id="rWords"></ul></div>
+  </div>
+  <div class="card hidden" id="rPronCard"><p class="eyebrow">Telaffuza dikkat</p><ul id="rPron"></ul></div>
+  <div class="card mission"><p class="eyebrow">Sonraki oturumun odağı</p><p id="rNext"></p></div>
+  <details class="card"><summary>Konuşma metni</summary><div id="rTranscript" class="chat small"></div></details>
+  <div class="row"><button class="primary" id="homeBtn">Ana sayfa</button></div>
+</section>
+
+<div id="loading" class="loading hidden"><div class="dot"></div><span id="loadingText">Düşünüyor…</span></div>
+<div id="toast" class="toast hidden"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
