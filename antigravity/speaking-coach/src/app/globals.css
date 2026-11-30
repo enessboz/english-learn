@@ -821,6 +821,63 @@ select {
   animation: gentle-breathe 2.2s ease-in-out infinite;
 }
 
+.live-orb.ai-speaking {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 0 10px rgba(200, 75, 49, 0.1);
+}
+
+.voice-bars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 46px;
+}
+
+.voice-bar {
+  width: 7px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  transition: transform 0.08s linear;
+}
+
+.live-tip-card {
+  width: 100%;
+  max-width: 500px;
+  text-align: left;
+  background: var(--sage-soft);
+  border: 1px solid rgba(42, 123, 87, 0.25);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+}
+
+.live-captions-box {
+  width: 100%;
+  max-width: 540px;
+  text-align: left;
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.live-caption-line {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.live-caption-line.assistant {
+  color: var(--ink);
+}
+
 @keyframes gentle-breathe {
   0%,
   100% {

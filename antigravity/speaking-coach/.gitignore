@@ -13,3 +13,4 @@ out/
 
 # Debug logs
 npm-debug.log*
+tsconfig.tsbuildinfo

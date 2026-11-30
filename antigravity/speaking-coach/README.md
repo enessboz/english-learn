@@ -25,7 +25,7 @@ Tarayıcıda `http://localhost:3000` otomatik açılır.
 - **20 dk · Derin RP:** Beklenmedik gelişmeli uzun senaryo.
 - **Hibrit Ses Modu:**
   - *Push-to-Talk + Düzeltme:* Mikrofona basıp konuş, her cümlede 1 mikro düzeltme kartı gör.
-  - *Canlı Ses (Gemini Live):* Telefon görüşmesi gibi gerçek zamanlı sesli RP yap.
+  - *Canlı Ses (Gemini Live API — Faz 2):* Telefon görüşmesi gibi gerçek zamanlı sesli RP; söz kesme (barge-in), partner sesi seçimi (`Aoede/Puck/Kore/Charon`), canlı çift taraflı altyazı (gizlenebilir), konuşma sırasında otomatik görev tikleme, konuşmayı bölmeden ekrana düşen **Sessiz Koç İpucu** ve **Yavaşça Tekrar Et** butonu.
 
 ## Kalıcı Hafıza Nerede Tutulur?
 Tüm oturum özetleri, seri bilgisi, tekrarlayan hatalar ve konuşma kalıpları `data/` klasöründe JSON olarak saklanır ve her yeni oturumda Gemini'ye otomatik olarak aktarılır.

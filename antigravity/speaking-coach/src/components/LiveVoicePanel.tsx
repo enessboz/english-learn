@@ -1,14 +1,42 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Mic, MicOff, PhoneCall, PhoneOff, Radio } from "lucide-react";
+import {
+  Captions,
+  CaptionsOff,
+  Mic,
+  MicOff,
+  PhoneCall,
+  PhoneOff,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
 import { EnergyMode, Scenario } from "@/lib/types";
 
 interface LiveVoicePanelProps {
   scenario: Scenario;
   energyMode: EnergyMode;
   onTranscriptUpdate: (role: "user" | "assistant", text: string) => void;
+  onMissionCompleted: (missionId: string) => void;
 }
+
+interface LiveCaptionLine {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+}
+
+interface SilentTip {
+  naturalPhraseEn: string;
+  noteTr: string;
+}
+
+const VOICE_OPTIONS = [
+  { id: "Aoede", label: "Aoede (Sıcak · Kadın)" },
+  { id: "Puck", label: "Puck (Samimi · Erkek)" },
+  { id: "Kore", label: "Kore (Net · Kadın)" },
+  { id: "Charon", label: "Charon (Sakin · Erkek)" },
+];
 
 function floatTo16BitPCM(input: Float32Array): Int16Array {
   const output = new Int16Array(input.length);
@@ -69,21 +97,32 @@ export function LiveVoicePanel({
   scenario,
   energyMode,
   onTranscriptUpdate,
+  onMissionCompleted,
 }: LiveVoicePanelProps) {
   const [status, setStatus] = useState<"idle" | "connecting" | "connected" | "error">("idle");
+  const [voiceName, setVoiceName] = useState<string>("Aoede");
   const [muted, setMuted] = useState(false);
+  const [showCaptions, setShowCaptions] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [liveCaptions, setLiveCaptions] = useState<string>("");
+  const [captions, setCaptions] = useState<LiveCaptionLine[]>([]);
+  const [silentTip, setSilentTip] = useState<SilentTip | null>(null);
+  const [micLevel, setMicLevel] = useState(0);
+  const [aiSpeaking, setAiSpeaking] = useState(false);
 
   const wsRef = useRef<WebSocket | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const processorRef = useRef<ScriptProcessorNode | null>(null);
+  const workletRef = useRef<AudioWorkletNode | null>(null);
+  const fallbackProcRef = useRef<ScriptProcessorNode | null>(null);
+  const activeSourcesRef = useRef<AudioBufferSourceNode[]>([]);
   const nextPlayTimeRef = useRef<number>(0);
   const mutedRef = useRef<boolean>(false);
+  const setupDoneRef = useRef<boolean>(false);
+  const retriedFallbackRef = useRef<boolean>(false);
 
   useEffect(() => {
     mutedRef.current = muted;
+    if (muted) setMicLevel(0);
   }, [muted]);
 
   useEffect(() => {
@@ -93,9 +132,25 @@ export function LiveVoicePanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  function stopQueuedPlayback() {
+    for (const src of activeSourcesRef.current) {
+      try {
+        src.stop();
+      } catch {
+        // already stopped
+      }
+    }
+    activeSourcesRef.current = [];
+    if (audioCtxRef.current) {
+      nextPlayTimeRef.current = audioCtxRef.current.currentTime;
+    }
+    setAiSpeaking(false);
+  }
+
   function playPcm24k(base64Audio: string) {
     const ctx = audioCtxRef.current;
     if (!ctx) return;
+
     const pcm16 = base64ToInt16(base64Audio);
     const float32 = new Float32Array(pcm16.length);
     for (let i = 0; i < pcm16.length; i++) {
@@ -113,12 +168,291 @@ export function LiveVoicePanel({
     const startAt = Math.max(now + 0.02, nextPlayTimeRef.current);
     src.start(startAt);
     nextPlayTimeRef.current = startAt + audioBuffer.duration;
+
+    activeSourcesRef.current.push(src);
+    setAiSpeaking(true);
+
+    src.onended = () => {
+      activeSourcesRef.current = activeSourcesRef.current.filter((s) => s !== src);
+      if (activeSourcesRef.current.length === 0) {
+        setAiSpeaking(false);
+      }
+    };
+  }
+
+  function pushCaption(role: "user" | "assistant", text: string) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    onTranscriptUpdate(role, trimmed);
+    setCaptions((prev) => {
+      const last = prev[prev.length - 1];
+      if (last && last.role === role) {
+        const next = [...prev];
+        next[next.length - 1] = {
+          ...last,
+          text: `${last.text} ${trimmed}`.trim(),
+        };
+        return next.slice(-6);
+      }
+      return [...prev, { id: `${role}_${Date.now()}`, role, text: trimmed }].slice(-6);
+    });
+  }
+
+  function sendPcmChunk(floatChunk: Float32Array, sampleRate: number, ws: WebSocket) {
+    if (mutedRef.current || ws.readyState !== WebSocket.OPEN) return;
+    const downsampled = downsampleBuffer(floatChunk, sampleRate, 16000);
+    const pcm16 = floatTo16BitPCM(downsampled);
+    const base64 = arrayBufferToBase64(pcm16.buffer as ArrayBuffer);
+
+    ws.send(
+      JSON.stringify({
+        realtimeInput: {
+          mediaChunks: [
+            {
+              mimeType: "audio/pcm;rate=16000",
+              data: base64,
+            },
+          ],
+        },
+      })
+    );
+  }
+
+  async function startMicStreaming(
+    audioCtx: AudioContext,
+    stream: MediaStream,
+    ws: WebSocket
+  ) {
+    const source = audioCtx.createMediaStreamSource(stream);
+
+    if (audioCtx.audioWorklet) {
+      try {
+        await audioCtx.audioWorklet.addModule("/pcm-processor.js");
+        const workletNode = new AudioWorkletNode(audioCtx, "pcm-capture-processor");
+        workletRef.current = workletNode;
+
+        workletNode.port.onmessage = (event) => {
+          const { pcm, rms } = event.data as { pcm: Float32Array; rms: number };
+          if (!mutedRef.current) {
+            setMicLevel(Math.min(1, rms * 6.5));
+            sendPcmChunk(pcm, audioCtx.sampleRate, ws);
+          }
+        };
+
+        source.connect(workletNode);
+        workletNode.connect(audioCtx.destination);
+        return;
+      } catch {
+        // Fallback to ScriptProcessorNode below
+      }
+    }
+
+    const processor = audioCtx.createScriptProcessor(4096, 1, 1);
+    fallbackProcRef.current = processor;
+
+    processor.onaudioprocess = (e) => {
+      if (mutedRef.current) return;
+      const input = e.inputBuffer.getChannelData(0);
+      let sum = 0;
+      for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+      setMicLevel(Math.min(1, Math.sqrt(sum / input.length) * 6.5));
+      sendPcmChunk(input, audioCtx.sampleRate, ws);
+    };
+
+    source.connect(processor);
+    processor.connect(audioCtx.destination);
+  }
+
+  async function openLiveSocket(
+    cfg: {
+      apiKey: string;
+      model: string;
+      fallbackModel: string;
+      systemInstruction: string;
+      tools: unknown[];
+    },
+    useFallback: boolean
+  ) {
+    setupDoneRef.current = false;
+    const chosenModel = useFallback ? cfg.fallbackModel : cfg.model;
+
+    const stream =
+      streamRef.current ||
+      (await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      }));
+    streamRef.current = stream;
+
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const audioCtx = audioCtxRef.current || new AudioCtx();
+    audioCtxRef.current = audioCtx;
+    if (audioCtx.state === "suspended") {
+      await audioCtx.resume();
+    }
+    nextPlayTimeRef.current = audioCtx.currentTime;
+
+    const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+    const ws = new WebSocket(wsUrl);
+    wsRef.current = ws;
+
+    ws.onopen = () => {
+      const setupPayload = {
+        setup: {
+          model: chosenModel,
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: {
+                  voiceName,
+                },
+              },
+            },
+          },
+          systemInstruction: {
+            parts: [{ text: cfg.systemInstruction }],
+          },
+          tools: cfg.tools,
+          outputAudioTranscription: {},
+          inputAudioTranscription: {},
+        },
+      };
+      ws.send(JSON.stringify(setupPayload));
+    };
+
+    ws.onmessage = async (event) => {
+      try {
+        const raw =
+          event.data instanceof Blob ? await event.data.text() : String(event.data);
+        const msg = JSON.parse(raw);
+
+        if (msg.setupComplete) {
+          setupDoneRef.current = true;
+          setStatus("connected");
+          await startMicStreaming(audioCtx, stream, ws);
+
+          ws.send(
+            JSON.stringify({
+              clientContent: {
+                turns: [
+                  {
+                    role: "user",
+                    parts: [
+                      {
+                        text: "Start the roleplay now with your short opening greeting.",
+                      },
+                    ],
+                  },
+                ],
+                turnComplete: true,
+              },
+            })
+          );
+          return;
+        }
+
+        // Barge-in: user started speaking while AI was talking -> immediately clear playback queue
+        if (msg.serverContent?.interrupted) {
+          stopQueuedPlayback();
+        }
+
+        // Live Tool Calls (auto-check missions + silent coaching tips)
+        if (msg.toolCall?.functionCalls?.length) {
+          const functionResponses = msg.toolCall.functionCalls.map(
+            (call: { id: string; name: string; args?: Record<string, string> }) => {
+              if (call.name === "mark_mission_completed" && call.args?.missionId) {
+                onMissionCompleted(call.args.missionId);
+              } else if (call.name === "send_gentle_tip" && call.args?.naturalPhraseEn) {
+                setSilentTip({
+                  naturalPhraseEn: call.args.naturalPhraseEn,
+                  noteTr: call.args.noteTr || "",
+                });
+              }
+              return {
+                id: call.id,
+                name: call.name,
+                response: { result: "ok" },
+              };
+            }
+          );
+
+          ws.send(JSON.stringify({ toolResponse: { functionResponses } }));
+        }
+
+        const parts = msg.serverContent?.modelTurn?.parts || [];
+        for (const part of parts) {
+          if (
+            part.inlineData?.data &&
+            part.inlineData?.mimeType?.startsWith("audio/pcm")
+          ) {
+            playPcm24k(part.inlineData.data);
+          }
+        }
+
+        if (msg.serverContent?.outputTranscription?.text) {
+          pushCaption("assistant", msg.serverContent.outputTranscription.text);
+        }
+
+        if (msg.serverContent?.inputTranscription?.text) {
+          pushCaption("user", msg.serverContent.inputTranscription.text);
+        }
+      } catch {
+        // ignore non-JSON frames
+      }
+    };
+
+    ws.onerror = () => {
+      if (!setupDoneRef.current && !retriedFallbackRef.current) {
+        retriedFallbackRef.current = true;
+        ws.close();
+        openLiveSocket(cfg, true).catch(() => {
+          setStatus("error");
+          setErrorMsg(
+            "Canlı ses bağlantısı kurulamadı. Push-to-Talk modunda kesintisiz devam edebilirsin."
+          );
+        });
+        return;
+      }
+      setStatus("error");
+      setErrorMsg(
+        "Canlı ses bağlantısı hatası. API anahtarının Gemini Live API'yi desteklediğinden emin ol."
+      );
+    };
+
+    ws.onclose = (ev) => {
+      if (!setupDoneRef.current && !retriedFallbackRef.current && ev.code !== 1000) {
+        retriedFallbackRef.current = true;
+        openLiveSocket(cfg, true).catch(() => {
+          setStatus("error");
+          setErrorMsg(`Canlı bağlantı kapandı (Kod ${ev.code}).`);
+        });
+        return;
+      }
+      if (ev.code !== 1000) {
+        setStatus("error");
+        setErrorMsg(
+          `Canlı görüşme sona erdi (Kod ${ev.code}). İstersen tekrar bağlanabilir veya Push-to-Talk'a geçebilirsin.`
+        );
+      } else {
+        setStatus("idle");
+      }
+      cleanupMedia();
+    };
   }
 
   async function connect() {
     setStatus("connecting");
     setErrorMsg(null);
-    setLiveCaptions("");
+    setCaptions([]);
+    setSilentTip(null);
+    retriedFallbackRef.current = false;
 
     try {
       const cfgRes = await fetch("/api/live/config", {
@@ -131,153 +465,48 @@ export function LiveVoicePanel({
         throw new Error(cfg.error || "Canlı ses yapılandırması alınamadı.");
       }
 
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1,
-          echoCancellation: true,
-          noiseSuppression: true,
-        },
-      });
-      streamRef.current = stream;
-
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const audioCtx = new AudioCtx();
-      audioCtxRef.current = audioCtx;
-      nextPlayTimeRef.current = audioCtx.currentTime;
-
-      const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-      const ws = new WebSocket(wsUrl);
-      wsRef.current = ws;
-
-      ws.onopen = () => {
-        const setupPayload = {
-          setup: {
-            model: cfg.model,
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: {
-                    voiceName: "Aoede",
-                  },
-                },
-              },
-            },
-            systemInstruction: {
-              parts: [{ text: cfg.systemInstruction }],
-            },
-            outputAudioTranscription: {},
-            inputAudioTranscription: {},
-          },
-        };
-        ws.send(JSON.stringify(setupPayload));
-      };
-
-      ws.onmessage = async (event) => {
-        try {
-          const raw = event.data instanceof Blob ? await event.data.text() : String(event.data);
-          const msg = JSON.parse(raw);
-
-          if (msg.setupComplete) {
-            setStatus("connected");
-            startMicStreaming(audioCtx, stream, ws);
-            // Trigger opening line
-            ws.send(
-              JSON.stringify({
-                clientContent: {
-                  turns: [
-                    {
-                      role: "user",
-                      parts: [{ text: "Start the roleplay now with your short opening greeting." }],
-                    },
-                  ],
-                  turnComplete: true,
-                },
-              })
-            );
-            return;
-          }
-
-          const parts = msg.serverContent?.modelTurn?.parts || [];
-          for (const part of parts) {
-            if (part.inlineData?.data && part.inlineData?.mimeType?.startsWith("audio/pcm")) {
-              playPcm24k(part.inlineData.data);
-            }
-          }
-
-          if (msg.serverContent?.outputTranscription?.text) {
-            const txt = msg.serverContent.outputTranscription.text;
-            setLiveCaptions((prev) => (prev + " " + txt).trim().slice(-240));
-            onTranscriptUpdate("assistant", txt);
-          }
-
-          if (msg.serverContent?.inputTranscription?.text) {
-            onTranscriptUpdate("user", msg.serverContent.inputTranscription.text);
-          }
-        } catch {
-          // ignore non-JSON frames
-        }
-      };
-
-      ws.onerror = () => {
-        setStatus("error");
-        setErrorMsg(
-          "Canlı ses bağlantısı kurulamadı. API anahtarının Gemini Live API'yi desteklediğinden emin ol veya Push-to-Talk moduna geç."
-        );
-      };
-
-      ws.onclose = (ev) => {
-        if (ev.code !== 1000 && status !== "idle") {
-          setStatus("error");
-          setErrorMsg(
-            `Canlı bağlantı kapandı (Kod ${ev.code}). Push-to-Talk modunda kesintisiz devam edebilirsin.`
-          );
-        } else {
-          setStatus("idle");
-        }
-        cleanupMedia();
-      };
+      await openLiveSocket(cfg, false);
     } catch (err) {
       setStatus("error");
-      setErrorMsg(err instanceof Error ? err.message : "Mikrofon veya bağlantı hatası.");
+      setErrorMsg(
+        err instanceof Error ? err.message : "Mikrofon izni veya bağlantı hatası."
+      );
       cleanupMedia();
     }
   }
 
-  function startMicStreaming(audioCtx: AudioContext, stream: MediaStream, ws: WebSocket) {
-    const source = audioCtx.createMediaStreamSource(stream);
-    const processor = audioCtx.createScriptProcessor(4096, 1, 1);
-    processorRef.current = processor;
-
-    processor.onaudioprocess = (e) => {
-      if (mutedRef.current || ws.readyState !== WebSocket.OPEN) return;
-      const input = e.inputBuffer.getChannelData(0);
-      const downsampled = downsampleBuffer(input, audioCtx.sampleRate, 16000);
-      const pcm16 = floatTo16BitPCM(downsampled);
-      const base64 = arrayBufferToBase64(pcm16.buffer as ArrayBuffer);
-
-      ws.send(
-        JSON.stringify({
-          realtimeInput: {
-            mediaChunks: [
-              {
-                mimeType: "audio/pcm;rate=16000",
-                data: base64,
-              },
-            ],
-          },
-        })
-      );
-    };
-
-    source.connect(processor);
-    processor.connect(audioCtx.destination);
+  function askRepeatSlowly() {
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    stopQueuedPlayback();
+    ws.send(
+      JSON.stringify({
+        clientContent: {
+          turns: [
+            {
+              role: "user",
+              parts: [
+                {
+                  text: "Sorry, could you repeat your last sentence a little more slowly, please?",
+                },
+              ],
+            },
+          ],
+          turnComplete: true,
+        },
+      })
+    );
   }
 
   function cleanupMedia() {
-    if (processorRef.current) {
-      processorRef.current.disconnect();
-      processorRef.current = null;
+    stopQueuedPlayback();
+    if (workletRef.current) {
+      workletRef.current.disconnect();
+      workletRef.current = null;
+    }
+    if (fallbackProcRef.current) {
+      fallbackProcRef.current.disconnect();
+      fallbackProcRef.current = null;
     }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
@@ -287,6 +516,8 @@ export function LiveVoicePanel({
       audioCtxRef.current.close().catch(() => {});
       audioCtxRef.current = null;
     }
+    setMicLevel(0);
+    setAiSpeaking(false);
   }
 
   function disconnect() {
@@ -298,38 +529,112 @@ export function LiveVoicePanel({
     setStatus("idle");
   }
 
+  const bars = [0.45, 0.85, 1.0, 0.78, 0.5];
+
   return (
     <div className="live-stage">
-      <div className={`live-orb ${status === "connected" ? "connected" : ""}`}>
-        <Radio size={44} />
+      {/* Live Visualizer Orb */}
+      <div
+        className={`live-orb ${
+          status === "connected" ? (aiSpeaking ? "ai-speaking" : "connected") : ""
+        }`}
+      >
+        <div className="voice-bars" aria-hidden="true">
+          {bars.map((mult, idx) => {
+            const activeScale =
+              status !== "connected"
+                ? 0.28
+                : aiSpeaking
+                ? 0.45 + ((idx % 2 === 0 ? 0.55 : 0.35))
+                : Math.max(0.22, micLevel * mult * 1.4);
+            return (
+              <span
+                key={idx}
+                className="voice-bar"
+                style={{
+                  transform: `scaleY(${Math.min(1.25, activeScale)})`,
+                }}
+              />
+            );
+          })}
+        </div>
       </div>
 
       <div>
-        <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: 6 }}>
+        <h3 style={{ fontSize: "1.18rem", fontWeight: 700, marginBottom: 4 }}>
           {status === "idle" && "Canlı Sesli Roleplay (Gemini Live API)"}
           {status === "connecting" && "Gemini Live'a bağlanılıyor..."}
-          {status === "connected" && "Canlı Görüşme Aktif — Doğrudan Konuşabilirsin"}
+          {status === "connected" &&
+            (aiSpeaking
+              ? "Partnerin konuşuyor... (Sözünü kesebilirsin)"
+              : muted
+              ? "Mikrofon kapalı"
+              : "Seni dinliyor — Doğrudan konuş")}
           {status === "error" && "Bağlantı Kurulamadı"}
         </h3>
-        <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", maxWidth: 460 }}>
+        <p style={{ fontSize: "0.88rem", color: "var(--ink-secondary)", maxWidth: 460 }}>
           {status === "connected"
-            ? "Telefon görüşmesi gibi doğal konuş. Partnerin seni anında dinleyip cevap verecek."
-            : "Gerçek zamanlı çift yönlü ses deneyimi. Kulaklık kullanman yankıyı önler."}
+            ? "Görevleri tamamladıkça sol paneldeki liste otomatik tiklenir."
+            : "Gerçek telefon görüşmesi gibi düşük gecikmeli İngilizce konuşma. Kulaklık kullanman yankıyı önler."}
         </p>
       </div>
 
-      {liveCaptions && status === "connected" && (
-        <div
-          style={{
-            background: "var(--bg-subtle)",
-            padding: "12px 16px",
-            borderRadius: "var(--radius-md)",
-            maxWidth: 520,
-            fontSize: "0.9rem",
-            color: "var(--ink)",
-          }}
-        >
-          {liveCaptions}
+      {/* Voice selector before connecting */}
+      {status !== "connected" && (
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <label htmlFor="live-voice-select" style={{ fontSize: "0.82rem", color: "var(--ink-muted)" }}>
+            Partner Sesi:
+          </label>
+          <select
+            id="live-voice-select"
+            className="field-input"
+            style={{ width: "auto", padding: "6px 12px", fontSize: "0.84rem" }}
+            value={voiceName}
+            onChange={(e) => setVoiceName(e.target.value)}
+            disabled={status === "connecting"}
+          >
+            {VOICE_OPTIONS.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {/* Silent Live Coaching Tip */}
+      {silentTip && status === "connected" && (
+        <div className="live-tip-card">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.75rem", fontWeight: 700, color: "var(--sage)" }}>
+              <Sparkles size={13} /> SESSİZ KOÇ İPUCU (B1)
+            </span>
+            <button
+              onClick={() => setSilentTip(null)}
+              style={{ fontSize: "0.75rem", color: "var(--ink-muted)" }}
+            >
+              Gizle
+            </button>
+          </div>
+          <div style={{ fontWeight: 700, fontSize: "0.94rem", marginTop: 4 }}>
+            {silentTip.naturalPhraseEn}
+          </div>
+          {silentTip.noteTr && (
+            <div style={{ fontSize: "0.82rem", color: "var(--ink-secondary)", marginTop: 2 }}>
+              {silentTip.noteTr}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Live Dual Captions */}
+      {status === "connected" && showCaptions && captions.length > 0 && (
+        <div className="live-captions-box">
+          {captions.map((line) => (
+            <div key={line.id} className={`live-caption-line ${line.role}`}>
+              <strong>{line.role === "user" ? "Sen:" : "Partner:"}</strong> {line.text}
+            </div>
+          ))}
         </div>
       )}
 
@@ -341,7 +646,7 @@ export function LiveVoicePanel({
             border: "1px solid #fecaca",
             padding: "10px 14px",
             borderRadius: "var(--radius-sm)",
-            fontSize: "0.85rem",
+            fontSize: "0.84rem",
             maxWidth: 500,
           }}
         >
@@ -349,7 +654,8 @@ export function LiveVoicePanel({
         </div>
       )}
 
-      <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
+      {/* Action Controls */}
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, marginTop: 4 }}>
         {status !== "connected" ? (
           <button
             className="btn-primary"
@@ -365,15 +671,33 @@ export function LiveVoicePanel({
               className="btn-secondary"
               onClick={() => setMuted((m) => !m)}
             >
-              {muted ? <MicOff size={18} /> : <Mic size={18} />}
+              {muted ? <MicOff size={16} /> : <Mic size={16} />}
               {muted ? "Mikrofon Kapalı" : "Mikrofon Açık"}
             </button>
+
+            <button
+              className="btn-secondary"
+              onClick={askRepeatSlowly}
+              title="Partnerin son cümlesini daha yavaş tekrar eder"
+            >
+              <RotateCcw size={16} />
+              Yavaşça Tekrar Et
+            </button>
+
+            <button
+              className="btn-secondary"
+              onClick={() => setShowCaptions((s) => !s)}
+            >
+              {showCaptions ? <Captions size={16} /> : <CaptionsOff size={16} />}
+              {showCaptions ? "Altyazı Açık" : "Altyazı Gizli"}
+            </button>
+
             <button
               className="btn-primary"
               style={{ background: "#dc2626" }}
               onClick={disconnect}
             >
-              <PhoneOff size={18} />
+              <PhoneOff size={16} />
               Görüşmeyi Bitir
             </button>
           </>

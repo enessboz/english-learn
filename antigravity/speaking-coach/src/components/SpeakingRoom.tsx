@@ -452,6 +452,11 @@ export function SpeakingRoom({
             scenario={scenario}
             energyMode={energyMode}
             onTranscriptUpdate={handleLiveTranscript}
+            onMissionCompleted={(missionId) =>
+              setCompletedMissions((prev) =>
+                prev.includes(missionId) ? prev : [...prev, missionId]
+              )
+            }
           />
         ) : (
           <>
