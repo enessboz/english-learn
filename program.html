@@ -1,0 +1,427 @@
+<title>İngilizce Yol Haritası</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday (learning), clear and motivating
+   IDEA a metro line: 8 stations = 8 chapters, 3 coloured lines = 3 phases, gates = interchange stations
+   PICTURE the full line drawn across the first screen, current station marked
+   COLOUR white ground, black ink, metro red / blue / green for phases, amber accent for "you are here"
+   TYPE Figtree 800 display + Figtree text
+   LAYOUT title + key numbers across the top, the line full width below; phone: line turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#555d66,#a3acb7);--line:light-dark(#e3e6ea,#262c35);--soft:light-dark(#f4f6f8,#161b22);--a:#e6261f;--b:#0a5cff;--c:#00a05a;--amb:#ffb400;--a-t:light-dark(#fde8e7,#3a1715);--b-t:light-dark(#e6eeff,#0f2147);--c-t:light-dark(#e2f5ec,#0d2d1f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 8px;font-weight:800}
+h3{font-size:19px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+a{color:var(--b)}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.kpi{border-top:4px solid var(--ink);padding-top:8px}
+.kpi b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1;white-space:nowrap}
+.kpi span{font-size:14px;color:var(--mute)}
+.fig{position:relative;min-height:280px;margin-top:20px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Figtree,system-ui,sans-serif}
+nav.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+nav.jump a{padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
+nav.jump a:hover{border-color:var(--ink)}
+.sec{border-top:1px solid var(--line)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.sched .t{font-size:22px;font-weight:800;white-space:nowrap}
+.sched .m{font-size:14px;color:var(--mute);white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;margin:2px 4px 2px 0;white-space:nowrap}
+.tA{background:var(--a-t);color:light-dark(#9c120d,#ff9b95)}
+.tB{background:var(--b-t);color:light-dark(#0841b8,#9dbcff)}
+.tC{background:var(--c-t);color:light-dark(#00703f,#7fe0b0)}
+.tN{background:var(--soft);border:1px solid var(--line);color:var(--ink)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ch{border:1px solid var(--line);border-radius:16px;margin-bottom:18px;overflow:hidden;scroll-margin-top:12px}
+.chh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 20px;color:#fff}
+.chh .num{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+.chh h3{font-size:22px;margin:0;color:#fff}
+.chh .wk{font-weight:700;white-space:nowrap;font-size:15px}
+.chb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:18px 20px}
+.chb h4{margin:0 0 6px;font-size:15px}
+.chb ul{margin:0 0 14px;padding-left:18px}
+.chb li{margin-bottom:3px}
+.gate{grid-column:1/-1;background:var(--soft);border-radius:12px;padding:12px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gate b{display:block;font-size:14px}
+.gram{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.gram h3{display:flex;justify-content:space-between;align-items:baseline}
+.gram label{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:start;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+.gram input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--c)}
+.gram label.done span:first-of-type{text-decoration:line-through;color:var(--mute)}
+.ev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ev .panel h3{font-size:17px}
+.ev .src{font-size:14px;color:var(--mute);margin:0}
+.prompt{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+button{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;min-height:44px}
+button:focus-visible,nav.jump a:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+ol.steps{padding-left:20px;margin:0}
+ol.steps li{margin-bottom:10px}
+.refs{columns:2;column-gap:32px;font-size:14.5px;padding-left:18px}
+.refs li{break-inside:avoid;margin-bottom:8px}
+@media(max-width:980px){.gram{grid-template-columns:repeat(2,minmax(0,1fr))}.ev{grid-template-columns:repeat(2,minmax(0,1fr))}.chb{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.top,.g2,.g3{grid-template-columns:minmax(0,1fr)}.gate{grid-template-columns:repeat(2,minmax(0,1fr))}.refs{columns:1}}
+@media(max-width:600px){.gram,.ev,.chb{grid-template-columns:minmax(0,1fr)}.fig{min-height:640px}table{font-size:13px}th,td{padding:6px 4px}.chh{grid-template-columns:auto minmax(0,1fr)}.chh .wk{grid-column:2}.sched li{grid-template-columns:4.2em minmax(0,1fr)}.sched .m{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>A2'den B2 konuşmaya: 8 durak, 28 hafta</h1>
+    <p class="lead">Günde 2 saat çalışma ve 30 dakika yapay zekâ ile sesli konuşma. Her bölüm bir kapı testiyle biter; testi geçmeden sonraki durağa geçilmez. Bildiğin A1 konularını ve kelimeleri programdan çıkardım.</p>
+   </div>
+   <div class="kpis">
+    <div class="kpi"><b>~390 sa</b><span>toplam çalışma (6 gün × 2,3 sa × 28 hf)</span></div>
+    <div class="kpi"><b>~2.000</b><span>yeni kelime + kalıp</span></div>
+    <div class="kpi"><b>13 / gün</b><span>10 kelime + 3 kalıp</span></div>
+    <div class="kpi"><b>3 EF SET</b><span>hafta 9, 16 ve 28'de ölçüm</span></div>
+   </div>
+  </div>
+  <div class="fig" id="metro" role="img" aria-label="8 bölümlük yol haritası: kırmızı hat A2 sağlamlaştırma (bölüm 1-3), mavi hat B1 (bölüm 4-5), yeşil hat B1+ ve B2 konuşma (bölüm 6-8)."></div>
+  <nav class="jump">
+   <a href="#gunluk">Günlük 2 saat</a><a href="#maruz">Günlük maruziyet</a><a href="#kelime">Kaç kelime?</a><a href="#bolumler">8 bölüm</a><a href="#gramer">Tam gramer listesi</a><a href="#ai">AI konuşma protokolü</a><a href="#kanit">Neden böyle?</a><a href="#kaynak">Kaynaklar</a>
+  </nav>
+ </div>
+</header>
+
+<section class="band sec" id="baslangic">
+ <div class="wrap g2">
+  <div>
+   <h2>Başlangıç noktan ve elenenler</h2>
+   <p>EF SET sonucun 32/100 (A2). Konuşma 40 ile en güçlü becerin, yazma 26 ile en zayıfı. Sen kendini "A2'nin biraz üstü" görüyorsun; konuşman bunu destekliyor ama gramer temeli boşluklu. Bu yüzden program konuşmayı her gün çalıştırırken grameri sıfırdan değil, <b>boşluklardan</b> başlatıyor.</p>
+   <p>Hedef: 28 haftada konuşmada <b>B2</b> (EF SET 51+), genelde en az sağlam <b>B1</b>. Cambridge'in rehber saatlerine göre A2'den B2'ye yaklaşık 300-400 saat gerekiyor; programın ~390 saati bu aralığa denk geliyor. Bu iddialı ama gerçekçi bir hedef. Bir hafta kaçarsa takvim kayar, kapı kuralı değişmez.</p>
+  </div>
+  <div class="panel">
+   <h3>Programdan çıkarılanlar</h3>
+   <ul>
+    <li><b>A1 kelimeler (~900):</b> çalışılmaz. Sadece metinlerde geçer, tanıdığın için okumayı hızlandırır.</li>
+    <li><b>A2 kelimelerin bildiğin yarısı (~350-400):</b> Bölüm 1'in ilk 3 gününde Oxford 3000 A2 listesinden hızlı tarama (bilirim / emin değilim / bilmem). Sadece bilmediklerin SRS'e girer.</li>
+    <li><b>A1 gramer:</b> ayrı ders yok. Bölüm 1'de tek tanılama testi; yanlış çıkan konu (ör. 3. tekil -s, kısa cevaplar) o hafta mini derse alınır.</li>
+   </ul>
+   <h3>Öncelik sırası</h3>
+   <p class="small" style="margin:0">Konuşma &gt; dinleme &gt; kelime ve kalıplar &gt; gramer doğruluğu &gt; yazma. Yazma yine her gün var, çünkü konuşmanın yavaş ve düzeltilebilir provası.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="gunluk">
+ <div class="wrap g2">
+  <div>
+   <h2>Günlük 2 saat: sıra hep aynı</h2>
+   <p class="mute">Haftada 6 gün. Cumartesi konuşma ağırlıklı + haftalık değerlendirme (/weekly). Pazar dinlenme veya sadece keyif için dinleme.</p>
+   <ul class="sched">
+    <li><span class="t">0:00</span><span><b>Tekrar (SRS)</b><br><span class="small mute">Vadesi gelen kelimeler. Önce hatırlamaya çalış, sonra bak. /review</span></span><span class="m">15 dk</span></li>
+    <li><span class="t">0:15</span><span><b>Gramer mini ders + alıştırma</b><br><span class="small mute">Bölümün o günkü yapısı: kural, 10 örnek, 15 cümle drill. /start-session</span></span><span class="m">20 dk</span></li>
+    <li><span class="t">0:35</span><span><b>Girdi: okuma + dinleme</b><br><span class="small mute">Seviyende metin ve ses. Yeni kelimeleri metin içinde topla. /learn-words</span></span><span class="m">30 dk</span></li>
+    <li><span class="t">1:05</span><span><b>Yazma</b><br><span class="small mute">Bugünün gramerini ve 5 yeni kelimeyi kullanan 60-150 kelime. İş içeriği de olur. /work-english</span></span><span class="m">15 dk</span></li>
+    <li><span class="t">1:20</span><span><b>Shadowing</b><br><span class="small mute">Dinlediğin klipten 1 dakikayı yarım saniye geriden sesli tekrar et.</span></span><span class="m">10 dk</span></li>
+    <li><span class="t">1:30</span><span><b>AI ile sesli konuşma</b><br><span class="small mute">Günün konusu, 4/3/2 monolog, rol yapma, sonda hata özeti. Protokol aşağıda.</span></span><span class="m">30 dk</span></li>
+    <li><span class="t">+</span><span><b>Bonus (isteğe bağlı)</b><br><span class="small mute">Yolda / yürürken ikinci kısa AI sohbeti veya podcast. Konuşmaya ekstra zaman ayıracaksan buraya koy.</span></span><span class="m">20-30 dk</span></li>
+   </ul>
+  </div>
+  <div>
+   <div class="panel">
+    <h3>Zaman dengesi: Nation'ın dört kolu</h3>
+    <p class="small">İyi bir dil programında zaman dört kola yaklaşık eşit bölünür. Günlük planın dağılımı:</p>
+    <div class="bar" aria-hidden="true"><i style="width:30%;background:var(--b)"></i><i style="width:31%;background:var(--a)"></i><i style="width:23%;background:var(--amb)"></i><i style="width:16%;background:var(--c)"></i></div>
+    <table style="margin-top:10px">
+     <tr><td><span class="tag tB">Anlam odaklı girdi</span></td><td>okuma, dinleme, shadowing'in dinleme kısmı</td><td class="n">~36 dk</td></tr>
+     <tr><td><span class="tag tA">Anlam odaklı çıktı</span></td><td>AI konuşmanın rol yapma kısmı, yazma</td><td class="n">~37 dk</td></tr>
+     <tr><td><span class="tag" style="background:color-mix(in srgb,var(--amb) 25%,transparent)">Dil odaklı öğrenme</span></td><td>SRS, gramer, hata özeti</td><td class="n">~27 dk</td></tr>
+     <tr><td><span class="tag tC">Akıcılık</span></td><td>4/3/2 monolog, bildiğin seviyede kolay okuma</td><td class="n">~20 dk</td></tr>
+    </table>
+    <p class="small mute" style="margin-top:10px">Bonus konuşmayı eklersen akıcılık ve çıktı payı büyür; konuşma hedefin için doğru yön bu.</p>
+   </div>
+   <div class="panel" style="margin-top:16px">
+    <h3>Kısa gün (60 dk)</h3>
+    <p class="small" style="margin:0">Tekrar 10 · okuma/dinleme 20 · AI konuşma 25 · 5 dk hata notu. Seriyi bozmamak, mükemmel günden önemlidir.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="maruz">
+ <div class="wrap">
+  <h2>Her gün neye, ne kadar maruz kalacaksın?</h2>
+  <p class="mute">Kural: okuduğun ve dinlediğin metindeki kelimelerin <b>%95-98'ini</b> bilmelisin. Sayfada 2-5 yeni kelimeden fazlası varsa metin zordur; bir seviye aşağı in.</p>
+  <div class="scroll">
+  <table>
+   <thead><tr><th>Evre</th><th>Okuma / gün</th><th>Dinleme / gün</th><th>Konuşma / gün</th><th>Yeni kelime / gün</th><th>Önerilen içerik</th></tr></thead>
+   <tbody>
+    <tr><td><span class="tag tA">A · Bölüm 1-3</span></td><td class="n">1.500-2.500 kelime</td><td class="n">30 dk</td><td class="n">30 dk</td><td class="n">10 + 3 kalıp</td><td>Oxford Bookworms 1-2, VOA Learning English (Level 1-2), BBC 6 Minute English (transkriptle), İngilizce altyazılı kısa diziler</td></tr>
+    <tr><td><span class="tag tB">B · Bölüm 4-5</span></td><td class="n">2.500-3.500 kelime</td><td class="n">40 dk</td><td class="n">30-45 dk</td><td class="n">10 + 3 kalıp</td><td>Bookworms 3-4 / Penguin Readers 4-5, BBC English at Work, British Council LearnEnglish B1 dinleme, VOA Level 3</td></tr>
+    <tr><td><span class="tag tC">C · Bölüm 6-8</span></td><td class="n">3.500-5.000 kelime</td><td class="n">45-60 dk</td><td class="n">45-60 dk</td><td class="n">8 + 5 kalıp</td><td>Bookworms 5-6, kolay haber siteleri, B2 podcast'leri, TED (önce İngilizce altyazı, sonra altyazısız), sektörel videolar</td></tr>
+   </tbody>
+  </table>
+  </div>
+  <p class="small mute" style="margin-top:10px">A2 okuma hızı dakikada yaklaşık 80-120 kelime; 2.000 kelime ≈ 20 dakika. Dinlemede aynı konuyu birkaç kaynaktan dinlemek (dar dinleme) kelimeleri tekrar tekrar karşına çıkarır. Bir kelimeyi kalıcı öğrenmek için yaklaşık 10 karşılaşma gerekir.</p>
+ </div>
+</section>
+
+<section class="band sec" id="kelime">
+ <div class="wrap g2">
+  <div>
+   <h2>Kaç kelimeye odaklanmalısın?</h2>
+   <p>Günlük konuşmanın %95'ini anlamak için yaklaşık <b>2.000-3.000 kelime ailesi</b> gerekir. Oxford 3000 listesi seviyelere şöyle bölünür: A1 900, A2 800, B1 700, B2 600.</p>
+   <p>Sen A1'in neredeyse tamamını ve A2'nin yarıya yakınını biliyorsun (~1.250 kelime). Kalan ihtiyaç:</p>
+   <div class="scroll">
+   <table>
+    <thead><tr><th>Grup</th><th>Adet</th><th>Bölüm</th></tr></thead>
+    <tbody>
+     <tr><td>A2'den bilmediklerin</td><td class="n">~400-450</td><td class="n">1-3</td></tr>
+     <tr><td>B1 kelimeleri (Oxford 3000)</td><td class="n">~700</td><td class="n">3-5</td></tr>
+     <tr><td>B2 kelimeleri (Oxford 3000)</td><td class="n">~600</td><td class="n">6-8</td></tr>
+     <tr><td>Konuşma kalıpları (chunk)</td><td class="n">~300</td><td class="n">her bölüm</td></tr>
+     <tr><td>Kendi işin / hayatın kelimeleri</td><td class="n">~150</td><td class="n">her bölüm</td></tr>
+     <tr><td><b>Toplam yeni öğe</b></td><td class="n"><b>~2.200</b></td><td class="n">28 hafta</td></tr>
+    </tbody>
+   </table>
+   </div>
+  </div>
+  <div>
+   <div class="panel">
+    <h3>Kelime nasıl çalışılır</h3>
+    <ol class="steps">
+     <li><b>Metinde gör:</b> kelimeyi listeden değil, okuduğun/dinlediğin metinden topla.</li>
+     <li><b>Kalıbıyla kaydet:</b> "decision" değil "make a decision". Kart = kelime + örnek cümle + Türkçe.</li>
+     <li><b>Yaz:</b> aynı gün kendi cümlende kullan.</li>
+     <li><b>Konuş:</b> AI konuşmasında o günün 5 kelimesini kullanmak zorunlu.</li>
+     <li><b>Aralıklı tekrar:</b> 1, 3, 7, 14, 30, 60 gün. Önce hatırlamaya çalış, sonra kontrol et.</li>
+    </ol>
+    <p class="small mute" style="margin:8px 0 0">Ara hedefler (öğrenilmiş = en az 2 başarılı tekrar): hafta 9'da 600, hafta 16'da 1.150, hafta 28'de 2.000.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="bolumler">
+ <div class="wrap">
+  <h2>8 bölüm</h2>
+  <p class="mute">Her bölümün amacı, kuralları, grameri, kelime hedefi, konuşma konuları ve kapı testi var. Kapı: konuşma ve yazma en az 70/100, okuma %80, dinleme %70. Kalırsan 3 gün zayıf alana çalışılır, sonra tekrar denenir.</p>
+  <div id="chapters"></div>
+ </div>
+</section>
+
+<section class="band sec" id="gramer">
+ <div class="wrap">
+  <h2>Tam gramer listesi (A1 → B2)</h2>
+  <p class="mute">British Council / EAQUALS Core Inventory ve Cambridge English Grammar Profile'a göre derlendi. Etiket konunun işlendiği bölümü gösterir. Bitirdiğin konuyu işaretle; işaretler bu tarayıcıda saklanır.</p>
+  <div class="gram" id="grammar"></div>
+ </div>
+</section>
+
+<section class="band sec" id="ai">
+ <div class="wrap g2">
+  <div>
+   <h2>AI ile sesli konuşma protokolü (30 dk)</h2>
+   <ol class="steps">
+    <li><b>Isınma, 3 dk:</b> dünkü konuyu 1 dakikada özetle.</li>
+    <li><b>Hazırlık, 2 dk:</b> günün konusu, 5 hedef kelime ve 1 gramer yapısı söylenir (bölüm kartından).</li>
+    <li><b>4/3/2 monolog, 9 dk:</b> aynı konuyu önce 4, sonra 3, sonra 2 dakikada anlat. İçerik aynı kalır, hız ve akıcılık artar.</li>
+    <li><b>Etkileşim, 11 dk:</b> rol yapma veya soru-cevap. AI takip soruları sorar, cevabı senin yerine söylemez.</li>
+    <li><b>Geri bildirim, 5 dk:</b> en önemli 5 hata: senin cümlen → doğrusu → tek satır neden. Doğru hallerini sesli tekrar et.</li>
+   </ol>
+   <p class="small">Konuşma bitince 5 hatayı derse yaz (/speak). Tekrarlayanlar <code>data/mistakes.md</code>'ye girer ve ertesi günün mini dersine dönüşür. Sesli modda konuşulanlar dosyaya kendiliğinden kaydedilmez, not almak şart.</p>
+   <h3 style="margin-top:18px">Kurallar</h3>
+   <ul>
+    <li>Türkçe yok. Bilmediğin kelimeyi tarif et: <i>"It's a thing you use for…"</i></li>
+    <li>Konuşma ortasında düzeltme yok. Sadece hedef gramerde hata yaparsan AI "Try that again?" der ve sen düzeltirsin.</li>
+    <li>Aynı konu haftada 2 kez döner. İkinci sefer daha uzun ve daha hatasız olmalı.</li>
+    <li>Telaffuz: her hafta 1 kaydı dinle; yanlış söylediğin 3 kelimeyi listeye ekle.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Konuşmayı başlatma metni</h3>
+   <p class="small mute">Sesli moda geçmeden önce bunu yaz veya oku. Köşeli parantezleri günün bilgisiyle doldur.</p>
+<pre class="prompt" id="ptext">You are my English speaking coach. My level is A2+, moving to B1. Speak clearly, a little slower than normal, and use simple words.
+
+Today's topic: [topic]
+Target grammar: [structure]
+Target words: [5 words]
+
+1. Warm-up: ask me to summarize yesterday's topic in 1 minute.
+2. 4/3/2: ask me to talk about today's topic for 4 minutes, then the same story in 3 minutes, then in 2 minutes. Tell me when time is up.
+3. Conversation: ask me follow-up questions or play a role. Don't answer for me. Keep your turns short so I talk at least 70% of the time.
+4. Don't correct me during the conversation. Only if I make a mistake with the target grammar, say "Try that again?" and let me fix it.
+5. At the end, give my 5 most important mistakes in this format:
+   What I said -> Better version -> Short reason (in Turkish)
+   Then ask me to repeat the better versions aloud.</pre>
+   <button type="button" id="copy" style="margin-top:12px">Metni kopyala</button> <span id="copied" class="small mute" aria-live="polite"></span>
+  </div>
+ </div>
+</section>
+
+<section class="band sec" id="kanit">
+ <div class="wrap">
+  <h2>Neden böyle? Kanıta dayalı 9 ilke</h2>
+  <div class="ev" id="evidence"></div>
+ </div>
+</section>
+
+<section class="band sec" id="kaynak">
+ <div class="wrap">
+  <h2>Kaynaklar</h2>
+  <p class="mute">Seviye çerçevesi, gramer ve kelime listeleri resmi kurumlardan; yöntemler hakemli dergilerdeki çalışmalardan alındı.</p>
+  <ol class="refs" id="refs"></ol>
+  <p class="small mute" style="margin-top:16px">Not: Saat hesapları Cambridge'in rehber rakamlarıdır, garanti değildir. AI ile konuşma çalışmaları olumlu sonuç veriyor ama kanıt henüz sınırlı; bu yüzden ilerleme her 8-10 haftada EF SET ile ölçülüyor.</p>
+ </div>
+</section>
+
+<script>
+{
+const PH={A:'var(--a)',B:'var(--b)',C:'var(--c)'};
+const CH=[
+ {id:1,ph:'A',short:'Sağlam temel',title:'Solid Basics · Sağlam temel',wk:'1-3',lvl:'A2',voc:150,
+  goal:'A1 boşluklarını kapat, şimdiki zamanları hatasız kullan, kendini ve işini 2 dakika rahat anlat.',
+  can:['Kendimi, ailemi ve işimi 2 dk anlatırım','Rutinimi ve şu an yaptıklarımı ayırırım','Basit sorular sorar, kısa cevap veririm'],
+  gram:['Tanılama testi (A1)','Present simple: 3. tekil -s, do/does','Present continuous ve simple farkı','a / an / the, this / that','Possessives: my, mine, \'s','Sıklık zarfları, can / can\'t'],
+  rules:['Her cevap en az 2 cümle: cevap + detay','Kısa cevapta be kısaltılmaz: Yes, it is','Türkçe yok, tarif et'],
+  topics:['Kendini tanıt','İşin ve günün','Ailen','Evin ve mahallen','Hafta içi rutin','Hafta sonu rutini','Telefonundaki uygulamalar','Bu hafta ne yapıyorsun?','Sevdiğin yemekler','Ofiste / çalışırken'],
+  gate:{s:'2 dk: kendin ve rutinin',w:'70 kelime: kendini tanıt',r:'~120 kelime A2 metin, %80',l:'3 dk klip, 5 soru, %70'}},
+ {id:2,ph:'A',short:'Geçmiş ve hikâye',title:'Past & Stories · Geçmişi anlat',wk:'4-6',lvl:'A2',voc:350,
+  goal:'Geçmişi akıcı anlat; düzensiz fiillerin en sık 60\'ını otomatikleştir.',
+  can:['Dünü ve hafta sonumu 3 dk anlatırım','Basit bir anımı başı-sonu olan hikâye yaparım','Yemek ve alışverişte derdimi anlatırım'],
+  gram:['Past simple (+ - ?), was / were','60 sık düzensiz fiil','ago, last, yesterday, then, after that','Countable / uncountable, some / any','much / many / a lot of / a few / a little','Soru kurma: tüm zamanlarda'],
+  rules:['Her hikâyede en az 5 düzensiz fiil','Bağlaçlarla anlat: first, then, after that, finally','AI\'ya her konuşmada 3 soru sen sor'],
+  topics:['Dün ne yaptın?','Geçen hafta sonu','Çocukluğun','Unutamadığın bir yolculuk','İlk iş günün','Kötü bir gün','Bir restoran deneyimi','Online alışveriş sorunu','Bir film anlat','Geçen yıl neler değişti?'],
+  gate:{s:'3 dk: geçen hafta sonum',w:'90 kelime: bir anı',r:'~150 kelime metin, %80',l:'3 dk klip, 6 soru, %70'}},
+ {id:3,ph:'A',short:'Plan ve rica',title:'Plans & Requests · Plan yap, rica et',wk:'7-9',lvl:'A2+',voc:600,
+  goal:'Geleceği anlat, kibar rica et, karşılaştır. Bölüm sonunda EF SET #1 (hedef 40+).',
+  can:['Planlarımı ve tahminlerimi söylerim','Kibarca rica eder, öneri yaparım','İki şeyi karşılaştırıp tercih bildiririm'],
+  gram:['going to / will / present continuous (gelecek)','would like, want to','can / could / may (rica, izin)','Comparatives / superlatives, as … as','Zarflar (-ly), edatlar (hareket)','Imperatives ve Let\'s'],
+  rules:['Her rica could / would ile','Her karşılaştırmada bir gerekçe: … because …','Haftalık 1 telefon / toplantı rol yapma'],
+  topics:['Gelecek ayki planların','Tatil planla','Otel / restoran rezervasyonu','Yol tarifi al-ver','Doktorda','İki telefonu karşılaştır','İş yerinde rica','Toplantı ayarlama','5 yıl sonra hayatın','Şehrin mi, başka şehir mi?'],
+  gate:{s:'3 dk: planım + bir rol yapma',w:'110 kelime: rica e-postası',r:'~180 kelime metin, %80',l:'4 dk klip, 6 soru, %70'}},
+ {id:4,ph:'B',short:'Deneyim ve iş',title:'Experience & Work · Deneyimini anlat',wk:'10-12',lvl:'B1',voc:850,
+  goal:'Present perfect\'i oturt; iş deneyimini ve kariyerini anlat.',
+  can:['Deneyimlerimi ever / never ile anlatırım','İş geçmişimi ve şimdiki görevlerimi anlatırım','Kural ve zorunlulukları açıklarım'],
+  gram:['Present perfect: ever, never, just, already, yet','for / since, PP ve past simple farkı','Past continuous (when / while)','used to','have to / must / should / don\'t have to','Reflexive pronouns'],
+  rules:['Her konuşmada 5 present perfect cümlesi','Deneyim sorusuna cevap: Yes, I have + ne zaman (past)','İş konusunu her gün 1 cümleyle bağla'],
+  topics:['Hiç … yaptın mı?','Kariyer hikâyen','Şu anki projen','Bir iş görüşmesi','Ekibin ve rollerin','İş yerindeki kurallar','Eskiden / şimdi','Zor bir müşteri','Öğrendiğin bir beceri','Bu hafta işte neler bitti?'],
+  gate:{s:'4 dk: kariyerim + iş görüşmesi rolü',w:'130 kelime: iş e-postası',r:'~220 kelime B1 metin, %80',l:'4 dk klip, 7 soru, %70'}},
+ {id:5,ph:'B',short:'Fikir ve koşul',title:'Opinions & Conditions · Fikrini savun',wk:'13-16',lvl:'B1',voc:1150,
+  goal:'Fikir belirt, gerekçelendir, koşul kur. Bölüm sonunda EF SET #2 (hedef 41+ = B1).',
+  can:['Bir konuda fikrimi 2 gerekçeyle savunurum','Koşulları ve olasılıkları anlatırım','Plansız bir sohbete katılırım'],
+  gram:['Zero / first conditional, unless, as soon as','Defining relatives: who / which / that / where','Gerund / infinitive (enjoy -ing, decide to)','might / may (olasılık)','too / enough, so / such','Dolaylı sorular, quantifiers (both, neither…)'],
+  rules:['Fikir kalıbı: I think … because … For example …','Karşı görüşü de söyle: On the other hand …','Haftada 1 kez 10 dk plansız sohbet'],
+  topics:['Uzaktan çalışma iyi mi?','Sosyal medya','Para biriktirme','Sağlıklı yaşam','Teknoloji ve iş','Şehir mi köy mü?','Öneri ver: arkadaşın iş değiştirecek','Eğer piyango çıkarsa (first)','Yapay zekâ ve meslekler','Gelecek yıl hedeflerin'],
+  gate:{s:'5 dk: tartışma, 2 gerekçe + karşı görüş',w:'150 kelime: görüş yazısı',r:'~250 kelime metin, %80',l:'5 dk klip, 7 soru, %70'}},
+ {id:6,ph:'C',short:'Akıcılık köprüsü',title:'Fluency Bridge · Akıcılık köprüsü (B1+)',wk:'17-20',lvl:'B1+',voc:1450,
+  goal:'Duraksamayı azalt; aktarma, edilgen ve hayali durumlarla konuşmayı zenginleştir.',
+  can:['Birinin söylediğini aktarırım','Hayali durumları konuşurum','Süreçleri ve haberleri anlatırım'],
+  gram:['Second conditional','Passive: present / past simple','Reported speech (said, told, asked)','Past perfect','Present perfect continuous','Modals of deduction: must / might / can\'t; phrasal verbs (50 sık)'],
+  rules:['Dolgu ifadeleri kullan: Let me think, The thing is …','4/3/2\'de 2. turda daha az duraksama','Haftada 2 haber özeti (passive + reported)'],
+  topics:['Haftanın haberi','Bir toplantıyı aktar','Ünlü bir ürün nasıl yapılır? (passive)','Başka bir ülkede yaşasaydın','Pişman olduğun karar','Bir dizinin olay örgüsü','Son zamanlarda ne yapıyorsun?','Bir problemi çöz','İş sürecini anlat','Tahmin oyunu: Kim olabilir?'],
+  gate:{s:'5 dk: haber özeti + hayali durum',w:'170 kelime: toplantı özeti',r:'~300 kelime metin, %80',l:'5 dk podcast, 8 soru, %70'}},
+ {id:7,ph:'C',short:'Tartışma',title:'Discussion & Persuasion · Tartış ve ikna et (B2)',wk:'21-24',lvl:'B2',voc:1750,
+  goal:'Karmaşık fikirleri bağlaçlarla bağla; ikna et, pazarlık yap, yumuşat.',
+  can:['Bir konuda artı-eksi tartışırım','Toplantıda fikrimi kibarca savunur, itiraz ederim','Geçmişteki farklı ihtimalleri konuşurum'],
+  gram:['Third conditional, mixed (temel)','wish / if only','Non-defining relatives','Passive (tüm zamanlar), have something done','Future continuous / perfect','although, despite, however, whereas; hedging'],
+  rules:['Her fikirde bağlaç: However / Although / Whereas','Kesin konuşma yerine yumuşat: I\'d say, It seems','Haftada 1 pazarlık rolü'],
+  topics:['Maaş pazarlığı','Proje teklifini sun','Bir kararı eleştir (kibarca)','Keşke … (wish)','Farklı seçseydin (third)','Eğitim sistemi','İklim ve şehirler','Yapay zekâ düzenlenmeli mi?','Müşteri şikâyetini çöz','10 yıl sonra sektörün'],
+  gate:{s:'6 dk: tartışma + pazarlık rolü',w:'200 kelime: ikna edici e-posta',r:'~400 kelime B2 metin, %80',l:'6 dk podcast, 8 soru, %70'}},
+ {id:8,ph:'C',short:'B2 konuşma',title:'B2 Speaking Mastery · B2 konuşma ustalığı',wk:'25-28',lvl:'B2',voc:2000,
+  goal:'Doğal ve akıcı konuş: geçmiş modallar, vurgu, deyimsel kalıplar. Bölüm sonunda EF SET #3 (hedef 51+).',
+  can:['10 dk sunum yapar, sorulara cevap veririm','Geçmiş hakkında çıkarım ve eleştiri yaparım','Hikâyeyi canlı, doğal anlatırım'],
+  gram:['should have / might have / must have / can\'t have','Narrative tenses (past perfect continuous)','used to / be used to / get used to','Reported verbs: suggest, advise, refuse','Cleft: What I need is …, emphatic do','Participle clauses, would (geçmiş alışkanlık)'],
+  rules:['Hikâyede en az 3 zaman bir arada','Her gün 3 yeni deyimsel kalıp','Haftada 1 kayıtlı sunum, kendi kaydını puanla'],
+  topics:['10 dk iş sunumu','Bir krizi nasıl yönettin?','Geçmiş bir hatayı analiz et','Kültür farkları (Türkiye ve başka bir ülke)','Bir kitabı / filmi eleştir','Başarı nedir?','Bir değişikliği savun','Liderlik','Sahte iş görüşmesi (B2)','Serbest sohbet: 20 dk, plansız'],
+  gate:{s:'8 dk: sunum + soru-cevap',w:'250 kelime: rapor / makale',r:'~500 kelime B2 metin, %80',l:'8 dk otantik podcast, 10 soru, %70'}}
+];
+const GR=[
+ {lvl:'A1',note:'tanılama, Bölüm 1',items:[['to be (am / is / are)',1],['Subject / object pronouns',1],['Possessive adj. ve \'s',1],['this / that / these / those',1],['Plural nouns',1],['a / an / the (temel)',1],['there is / there are',1],['Present simple (+ - ?)',1],['Adverbs of frequency',1],['can / can\'t (yetenek)',1],['Imperatives',3],['have / have got',1],['Question words',1],['like / love + -ing',1],['Prepositions: in, on, at, under',1],['was / were',2]]},
+ {lvl:'A2',note:'Bölüm 1-4',items:[['Present continuous',1],['Present simple ve continuous',1],['Possessive pronouns (mine)',1],['Past simple (düzenli / düzensiz)',2],['Past time expressions',2],['Countable / uncountable',2],['much / many / a few / a little',2],['some / any / no + -thing, -one',2],['Linkers: and, but, because, so',2],['going to',3],['will (tahmin, karar, teklif)',3],['Present continuous (gelecek)',3],['would like / want to',3],['can / could / may (rica)',3],['Comparatives / superlatives',3],['Adverbs of manner',3],['Prepositions of movement',3],['Past continuous',4],['Present perfect: ever / never',4],['just / already / yet',4],['have to / must / should',4]]},
+ {lvl:'B1',note:'Bölüm 4-6',items:[['PP: for / since',4],['PP ve past simple',4],['used to',4],['Reflexive pronouns',4],['Zero / first conditional',5],['Time clauses: when, as soon as, unless',5],['Defining relative clauses',5],['Gerund / infinitive',5],['might / may (olasılık)',5],['too / enough, so / such',5],['Indirect questions',5],['both / either / neither',5],['Discourse markers',5],['Second conditional',6],['Passive: present / past',6],['Reported speech',6],['Past perfect',6],['Present perfect continuous',6],['Modals of deduction (present)',6],['Phrasal verbs (sık 50)',6],['Question tags',6]]},
+ {lvl:'B2',note:'Bölüm 7-8',items:[['Third conditional',7],['Mixed conditionals',7],['wish / if only',7],['Non-defining relatives',7],['Passive (tüm zamanlar)',7],['have / get something done',7],['Future continuous / perfect',7],['Contrast: although, despite, whereas',7],['Hedging / softening',7],['Past modals: should have, must have',8],['Past perfect continuous',8],['be / get used to',8],['Reporting verbs',8],['Cleft sentences',8],['Emphatic do',8],['Participle clauses',8],['would (geçmiş alışkanlık)',8]]}
+];
+const EV=[
+ ['Dört kolu dengele','Zaman girdi, çıktı, dil odaklı çalışma ve akıcılık arasında yaklaşık eşit bölünmeli. Sadece gramer ya da sadece sohbet tek başına yetmez.','Nation 2007, Innovation in Language Learning and Teaching'],
+ ['Tekrarları aralıkla yay','Aynı bilgiyi aralıklı tekrar etmek tek seferde yoğun çalışmaktan daha kalıcı. En iyi aralık, hatırlamak istediğin süre uzadıkça uzar.','Cepeda ve ark. 2008, Psychological Science'],
+ ['Tekrar okuma değil, hatırlama','Kendini test etmek, aynı şeyi yeniden çalışmaktan belirgin şekilde daha kalıcı öğrenme sağlıyor. SRS\'te önce cevabı söyle, sonra bak.','Karpicke ve Roediger 2008, Science'],
+ ['Gramer açıkça öğretilmeli','Kuralı açıkça gösteren öğretim, sadece maruz kalmaya göre genelde daha etkili. Bu yüzden her gün 20 dk mini ders var.','Norris ve Ortega 2000, Language Learning'],
+ ['Hazır düzeltme yerine ipucu','Öğretmenin düzeltmeyi hemen söylemesi yerine öğrenciyi kendi düzeltmeye yönlendirmek (prompt) daha büyük etki gösterdi. AI\'nın "Try that again?" demesi bu yüzden.','Lyster ve Saito 2010, Studies in Second Language Acquisition'],
+ ['Aynı konuşmayı tekrar et','4/3/2 tekniğinde aynı konuşmayı kısalan sürelerle tekrarlamak konuşma hızını artırıp duraksamayı azaltıyor. Doğruluğu ayrıca çalışmak gerekiyor.','Nation 1989; Arevart ve Nation 1991; de Jong ve Perfetti 2011'],
+ ['Metindeki kelimelerin %95-98\'ini bil','Anlamak için metindeki kelimelerin büyük çoğunluğunu bilmek gerekiyor. Günlük konuşma için 2.000-3.000 kelime ailesi %95 kapsamaya yetiyor.','Hu ve Nation 2000; van Zeeland ve Schmitt 2013; Schmitt ve ark. 2017'],
+ ['Kalıplarla konuş','Hazır kalıplar (I was wondering if…, The thing is…) konuşmayı akıcı ve doğal gösteriyor. Kelime tek başına değil kalıbıyla öğrenilir.','Boers ve ark. 2006; Wood 2009; Boers ve Lindstromberg 2012'],
+ ['AI pratiği işe yarıyor ama ölç','Diyalog tabanlı sistemler konuşmayı geliştiriyor, kaygıyı azaltabiliyor; ama kanıt henüz sınırlı. Shadowing özellikle alt seviyelerde dinlemeye yardımcı. İlerlemeyi EF SET ile ölç.','Hou ve Min 2025, ReCALL; Hamada 2016, Language Teaching Research']
+];
+const RF=[
+ ['Council of Europe (2020). CEFR Companion Volume','https://rm.coe.int/16809ea0d4'],
+ ['British Council / EAQUALS. Core Inventory for General English','https://www.eaquals.org/resources/the-core-inventory-for-general-english/'],
+ ['O\'Keeffe ve Mark (2017). The English Grammar Profile, Int. J. of Corpus Linguistics 22(4)','https://orca.cardiff.ac.uk/166496/1/ijcl.14086.oke.pdf'],
+ ['Oxford Learner\'s Dictionaries. The Oxford 3000 and 5000','https://www.oxfordlearnersdictionaries.com/about/wordlists/oxford3000-5000'],
+ ['Cambridge English. Guided learning hours','https://support.cambridgeenglish.org/hc/en-gb/articles/202838506-Guided-learning-hours'],
+ ['Nation (2007). The four strands','https://core.ac.uk/download/357330216.pdf'],
+ ['Cepeda ve ark. (2008). Spacing effects in learning, Psychological Science 19(11)','https://pubmed.ncbi.nlm.nih.gov/19076480/'],
+ ['Karpicke ve Roediger (2008). The critical importance of retrieval for learning, Science 319','https://pubmed.ncbi.nlm.nih.gov/18276894/'],
+ ['Norris ve Ortega (2000) üzerine değerlendirme, Columbia SALT','https://journals.library.columbia.edu/index.php/SALT/article/view/1530'],
+ ['Lyster ve Saito (2010). Oral feedback in classroom SLA, SSLA 32(2)','https://www.cambridge.org/core/product/4999EE1C8379B2BF026B148EAF373CA1'],
+ ['de Jong ve Perfetti (2011). Fluency training in the ESL classroom (4/3/2)','https://www.lrdc.pitt.edu/perfettilab/pubpdfs/de%20Jong%20Language%20Learning.pdf'],
+ ['Schmitt ve ark. (2017). How much vocabulary is needed to use English?, Language Teaching','https://www.cambridge.org/core/journals/language-teaching/article/how-much-vocabulary-is-needed-to-use-english-replication-of-van-zeeland-schmitt-2012-nation-2006-and-cobb-2007/1D217A56A2E0056E67802A6A8360FDDE'],
+ ['Milton ve Alexiou. Vocabulary size and the CEFR','https://www.enl.auth.gr/gala/14th/Papers/English%20papers/Milton&Alexiou.pdf'],
+ ['Nation (2014). How much input do you need to learn the most frequent 9,000 words?','https://core.ac.uk/download/323110087.pdf'],
+ ['Waring ve Takaki (2003). Vocabulary from graded readers','https://www.wgtn.ac.nz/__data/assets/pdf_file/0008/1626146/Waring-Takaki-2003.pdf'],
+ ['Formulaic sequences ve akıcılık: Wood (2009) ve Boers ve ark. (2006) replikasyon çağrısı','https://resolve.cambridge.org/core/journals/language-teaching/article/abs/replication-research-in-pedagogical-approaches-to-spoken-fluency-and-formulaic-sequences-a-call-for-replication-of-wood-2009-and-boers-eyckmans-kappel-stengers-demecheleer-2006/8D7676F9CA677D380F6B3870CE20DA9F'],
+ ['Kadota (2019). Shadowing: what is it? How to use it, RELC Journal','https://journals.sagepub.com/doi/10.1177/0033688218771380'],
+ ['Hou ve Min (2025). Dialogue-based CALL for L2 speaking: a meta-analysis, ReCALL','https://www.cambridge.org/core/product/31847710516602398819C5E594038E7B']
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ul=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+document.getElementById('chapters').innerHTML=CH.map(c=>`<article class="ch" id="b${c.id}">
+ <div class="chh" style="background:${PH[c.ph]}"><span class="num" style="color:${PH[c.ph]}">${c.id}</span><div><h3>${esc(c.title)}</h3><span style="font-size:15px">${esc(c.goal)}</span></div><span class="wk">Hafta ${c.wk} · ${c.lvl} · ${c.voc.toLocaleString('tr-TR')} kelime</span></div>
+ <div class="chb">
+  <div><h4>Bölüm sonunda yapabileceklerin</h4>${ul(c.can)}<h4>Kurallar</h4>${ul(c.rules)}</div>
+  <div><h4>Gramer</h4>${ul(c.gram)}</div>
+  <div><h4>Konuşma konuları (AI)</h4><div>${c.topics.map(t=>`<span class="tag tN">${esc(t)}</span>`).join('')}</div></div>
+  <div class="gate"><div><b>Kapı: konuşma</b>${esc(c.gate.s)}</div><div><b>Yazma</b>${esc(c.gate.w)}</div><div><b>Okuma</b>${esc(c.gate.r)}</div><div><b>Dinleme</b>${esc(c.gate.l)}</div></div>
+ </div></article>`).join('');
+let done={};try{done=JSON.parse(localStorage.getItem('gram-done')||'{}')}catch(e){}
+const phOf=n=>n<=3?'A':n<=5?'B':'C';
+document.getElementById('grammar').innerHTML=GR.map(g=>`<div><h3>${g.lvl}<span class="small mute">${esc(g.note)}</span></h3>${g.items.map(([t,n])=>{const k=g.lvl+':'+t;return `<label class="${done[k]?'done':''}"><input type="checkbox" data-k="${esc(k)}" ${done[k]?'checked':''}><span>${esc(t)}</span><span class="tag t${phOf(n)}">B${n}</span></label>`}).join('')}</div>`).join('');
+document.getElementById('grammar').addEventListener('change',e=>{const i=e.target;if(!i.dataset.k)return;done[i.dataset.k]=i.checked;i.parentElement.classList.toggle('done',i.checked);try{localStorage.setItem('gram-done',JSON.stringify(done))}catch(_){}});
+document.getElementById('evidence').innerHTML=EV.map(([h,t,s])=>`<div class="panel"><h3>${esc(h)}</h3><p class="small">${esc(t)}</p><p class="src">${esc(s)}</p></div>`).join('');
+document.getElementById('refs').innerHTML=RF.map(([t,u])=>`<li><a href="${esc(u)}">${esc(t)}</a></li>`).join('');
+document.getElementById('copy').addEventListener('click',async()=>{const m=document.getElementById('copied');try{await navigator.clipboard.writeText(document.getElementById('ptext').textContent);m.textContent='Kopyalandı.'}catch(e){m.textContent='Kopyalanamadı; metni seçip kopyala.'}});
+const s=document.getElementById('metro');
+const CUR=1;
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const v=W<600;let o='';
+ const pts=CH.map((c,i)=>v?{x:44,y:30+i*(H-60)/(CH.length-1)}:{x:50+i*(W-100)/(CH.length-1),y:H*0.46});
+ for(let i=0;i<pts.length-1;i++){o+=`<line x1="${pts[i].x}" y1="${pts[i].y}" x2="${pts[i+1].x}" y2="${pts[i+1].y}" stroke="${PH[CH[i+1].ph===CH[i].ph?CH[i].ph:CH[i+1].ph]}" stroke-width="${v?10:12}" stroke-linecap="round"/>`}
+ const gates={3:'A2 kapısı · EF SET #1',5:'B1 kapısı · EF SET #2',8:'B2 · EF SET #3'};
+ CH.forEach((c,i)=>{const p=pts[i],g=gates[c.id],r=g?17:13;
+  if(c.id===CUR)o+=`<circle cx="${p.x}" cy="${p.y}" r="${r+9}" fill="none" stroke="var(--amb)" stroke-width="5"/>`;
+  o+=`<a href="#b${c.id}"><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="var(--bg)" stroke="${g?'var(--ink)':PH[c.ph]}" stroke-width="${g?6:5}"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)" style="stroke-width:0">${c.id}</text>`;
+  if(v){o+=`<text x="${p.x+34}" y="${p.y-2}" font-size="16" font-weight="800" fill="var(--ink)">${esc(c.short)}</text><text x="${p.x+34}" y="${p.y+17}" font-size="13.5" fill="var(--mute)">Hafta ${c.wk} · ${c.lvl}${g?' · '+esc(g):''}</text>`}
+  else{const up=i%2===0;const ty=up?p.y-52:p.y+50;o+=`<text x="${p.x}" y="${ty}" text-anchor="middle" font-size="${W<900?14:16}" font-weight="800" fill="var(--ink)">${esc(c.short)}</text><text x="${p.x}" y="${ty+18}" text-anchor="middle" font-size="13.5" fill="var(--mute)">Hafta ${c.wk} · ${c.lvl}</text>`;
+   if(g)o+=`<text x="${p.x}" y="${up?p.y+50:p.y-38}" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">${esc(g)}</text>`}
+  o+='</a>';});
+ if(!v){const ly=H-22;[['A','A2 sağlamlaştırma'],['B','B1'],['C','B1+ → B2 konuşma']].forEach(([k,l],i)=>{const x=50+i*Math.min(230,(W-100)/3);o+=`<line x1="${x}" y1="${ly}" x2="${x+28}" y2="${ly}" stroke="${PH[k]}" stroke-width="8" stroke-linecap="round"/><text x="${x+38}" y="${ly+5}" font-size="14" fill="var(--ink)">${l}</text>`});
+  o+=`<text x="${W-50}" y="24" text-anchor="end" font-size="14" font-weight="700" fill="var(--ink)">Turuncu halka: şu an buradasın</text>`}
+ s.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}</svg>`};
+const ro=new ResizeObserver(draw);ro.observe(s);draw();
+}
+</script>

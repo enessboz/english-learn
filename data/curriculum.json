@@ -1,60 +1,571 @@
 {
-  "start_level": "A2 Elementary (EF SET 32)",
-  "target_level": "B1 Intermediate (EF SET 41+)",
-  "daily_plan": [
-    {"name": "Tekrar", "min": 20, "skill": "review", "note": "Vadesi gelen kelimeler, bağlamda"},
-    {"name": "Mini ders", "min": 25, "skill": "start-session", "note": "Bölümün gramer konusu, örneklerle"},
-    {"name": "Okuma + kelime", "min": 35, "skill": "learn-words", "note": "Metin, anlama, kendi cümlen"},
-    {"name": "Yazma", "min": 25, "skill": "work-english", "note": "Kısa paragraf veya iş mesajı"},
-    {"name": "Dinleme", "min": 20, "skill": "listening", "note": "Seviyene uygun klip, özet çıkar"},
-    {"name": "Konuşma", "min": 20, "skill": "speak", "note": "Rol yapma, sonda hata özeti"}
-  ],
-  "short_day_plan": [
-    {"name": "Tekrar", "min": 10}, {"name": "Okuma + kelime", "min": 25},
-    {"name": "Yazma", "min": 15}, {"name": "Konuşma", "min": 10}
-  ],
-  "resources": [
-    {"name": "BBC Learning English (6 Minute English, English at Work)", "use": "dinleme, iş İngilizcesi"},
-    {"name": "VOA Learning English", "use": "yavaş haber, dinleme/okuma"},
-    {"name": "British Council LearnEnglish", "use": "A2-B1 okuma, gramer alıştırmaları"},
-    {"name": "Essential Grammar in Use (Raymond Murphy)", "use": "gramer referansı"}
-  ],
-  "gate_rules": "Otomatik şartlar (çalışılan gün + öğrenilen kelime) tamamlanmalı. Sonra 4 test: konuşma ve yazma >=70/100, okuma >=80%, dinleme >=70%. Kalırsan 3 gün zayıf alana çalış, bir kez daha dene.",
-  "chapters": [
-    {"id": 1, "title": "Solid Basics", "tr": "Temeli sağlamlaştır", "weeks": "1-2", "min_days": 10, "vocab_target": 80,
-     "can_do": ["Kendimi ve ailemi 2 dakika tanıtabilirim", "Günlük rutinimi anlatırım", "Saat, gün ve sayıları rahat kullanırım"],
-     "grammar": ["to be", "present simple", "there is / there are", "can / can't", "a / an / the"],
-     "themes": ["Tanışma", "Aile", "Günlük rutin", "Ev ve eşyalar"],
-     "gate": {"speaking": "2 dk: kendini ve rutinini anlat", "writing": "60 kelime: kendini tanıt", "reading": "~100 kelimelik A2 metin, %80", "listening": "3 dk klip, 5 soru, %70"}},
-    {"id": 2, "title": "Past & Daily Life", "tr": "Geçmişi anlat", "weeks": "3-4", "min_days": 10, "vocab_target": 200,
-     "can_do": ["Dün ve hafta sonu ne yaptığımı anlatırım", "Yemek ve alışverişte derdimi anlatırım", "Kısa bir not ve mesaj yazarım"],
-     "grammar": ["past simple (düzenli/düzensiz)", "past time expressions", "countable / uncountable", "some / any", "question words"],
-     "themes": ["Yemek", "Alışveriş", "Hafta sonu", "Evim ve mahallem"],
-     "gate": {"speaking": "2.5 dk: hafta sonumu anlat", "writing": "70 kelime: geçen hafta sonu", "reading": "~120 kelimelik metin, %80", "listening": "3 dk klip, 5 soru, %70"}},
-    {"id": 3, "title": "Plans & Requests", "tr": "Plan yap, rica et", "weeks": "5-6", "min_days": 10, "vocab_target": 340,
-     "can_do": ["Plan ve niyetlerimi söylerim", "Kibarca rica eder, yol sorarım", "Doktorda ve seyahatte temel iletişim kurarım"],
-     "grammar": ["going to / will", "would like", "can / could (rica)", "prepositions (yer, zaman)", "present continuous"],
-     "themes": ["Seyahat", "Yol tarifi", "Sağlık", "Planlar"],
-     "gate": {"speaking": "3 dk: tatil planı ve rol yapma (otel/yol)", "writing": "80 kelime: bir plan e-postası", "reading": "~150 kelimelik metin, %80", "listening": "4 dk klip, 5 soru, %70"}},
-    {"id": 4, "title": "Telling Stories", "tr": "Hikaye anlat", "weeks": "7-8", "min_days": 10, "vocab_target": 480,
-     "can_do": ["Bir olayı baştan sona anlatırım", "İki şeyi karşılaştırırım", "Neden-sonuç bağlarım (because, so, but)"],
-     "grammar": ["past continuous", "connectors (and, but, because, so, then)", "comparatives / superlatives", "adverbs of manner"],
-     "themes": ["Hobiler", "Filmler ve diziler", "Anılar", "İnsanlar"],
-     "gate": {"speaking": "3 dk: bir hikaye veya anı", "writing": "90 kelime: bir olay hikayesi", "reading": "~180 kelimelik metin, %80", "listening": "4 dk klip, 6 soru, %70"}},
-    {"id": 5, "title": "Work English", "tr": "İş İngilizcesi", "weeks": "9-10", "min_days": 10, "vocab_target": 620,
-     "can_do": ["Kısa profesyonel e-posta yazarım", "Toplantıda basit fikir ve soru sunarım", "Telefonda kendimi tanıtır, mesaj bırakırım"],
-     "grammar": ["present perfect (ever, already, yet)", "polite requests", "email phrases", "meeting phrases"],
-     "themes": ["E-posta", "Toplantı", "Telefon", "Proje ve görevler"],
-     "gate": {"speaking": "3.5 dk: kısa sunum veya toplantı rolü", "writing": "100 kelime: iş e-postası", "reading": "~200 kelimelik iş metni, %80", "listening": "4 dk iş klibi, 6 soru, %70"}},
-    {"id": 6, "title": "Opinions & Advice", "tr": "Fikir ve tavsiye", "weeks": "11-12", "min_days": 10, "vocab_target": 760,
-     "can_do": ["Fikrimi gerekçeyle söylerim", "Tavsiye veririm, kabul/itiraz ederim", "Olası sonuçları anlatırım (if...)"],
-     "grammar": ["should / must / have to", "first conditional", "opinion phrases", "quantifiers (much, many, a lot of)"],
-     "themes": ["Teknoloji", "Sağlık ve yaşam tarzı", "Para", "Tartışma"],
-     "gate": {"speaking": "4 dk: bir konuda fikir ve tartışma", "writing": "110 kelime: fikir paragrafı", "reading": "~220 kelimelik metin, %80", "listening": "5 dk klip, 6 soru, %70"}},
-    {"id": 7, "title": "B1 Gate", "tr": "B1 kapısı", "weeks": "13-14", "min_days": 10, "vocab_target": 900,
-     "can_do": ["Tanıdık konularda 5 dakika akıcı konuşurum", "120 kelimelik düzgün bir metin yazarım", "Orta zorlukta metin ve klipleri anlarım"],
-     "grammar": ["genel tekrar", "tense karışık kullanım", "relative clauses (who, which, that)"],
-     "themes": ["Karışık konular", "İş ve günlük hayat"],
-     "gate": {"speaking": "5 dk serbest konuşma", "writing": "120 kelime: serbest konu", "reading": "~250 kelimelik B1 metin, %80", "listening": "5 dk klip, 7 soru, %70", "final": "Yeni EF SET testi: hedef 41+"}}
-  ]
+ "start_level": "A2 Elementary (EF SET 32), konuşma A2+",
+ "target_level": "B2 konuşma (EF SET 51+), ara hedef B1 (41+) hafta 16",
+ "daily_plan": [
+  {
+   "name": "Tekrar (SRS)",
+   "min": 15,
+   "skill": "review",
+   "note": "Önce hatırla, sonra bak"
+  },
+  {
+   "name": "Gramer mini ders",
+   "min": 20,
+   "skill": "start-session",
+   "note": "Bölümün yapısı: kural, örnek, drill"
+  },
+  {
+   "name": "Okuma + dinleme",
+   "min": 30,
+   "skill": "learn-words",
+   "note": "%95-98 bilinen kelime; yeni kelimeleri bağlamda topla"
+  },
+  {
+   "name": "Yazma",
+   "min": 15,
+   "skill": "work-english",
+   "note": "Günün grameri + 5 yeni kelime"
+  },
+  {
+   "name": "Shadowing",
+   "min": 10,
+   "skill": "listening",
+   "note": "1 dk klibi gölgele"
+  },
+  {
+   "name": "AI sesli konuşma",
+   "min": 30,
+   "skill": "speak",
+   "note": "Isınma, 4/3/2, rol yapma, 5 hata özeti"
+  }
+ ],
+ "short_day_plan": [
+  {
+   "name": "Tekrar",
+   "min": 10
+  },
+  {
+   "name": "Okuma/dinleme",
+   "min": 20
+  },
+  {
+   "name": "AI konuşma",
+   "min": 25
+  },
+  {
+   "name": "Hata notu",
+   "min": 5
+  }
+ ],
+ "resources": [
+  {
+   "name": "Oxford Bookworms / Penguin Readers",
+   "use": "seviyeli okuma (A: 1-2, B: 3-4, C: 5-6)"
+  },
+  {
+   "name": "BBC Learning English (6 Minute English, English at Work)",
+   "use": "dinleme, shadowing, iş İngilizcesi"
+  },
+  {
+   "name": "VOA Learning English",
+   "use": "yavaş haber, dinleme/okuma"
+  },
+  {
+   "name": "British Council LearnEnglish",
+   "use": "A2-B2 okuma/dinleme, gramer alıştırmaları"
+  },
+  {
+   "name": "Essential / English Grammar in Use (Murphy)",
+   "use": "gramer referansı (A: Essential, B-C: English)"
+  },
+  {
+   "name": "Oxford 3000/5000 (placement/ klasöründe)",
+   "use": "kelime seçimi ve A2 tarama"
+  },
+  {
+   "name": "EF SET",
+   "use": "ölçüm: hafta 9, 16, 28"
+  }
+ ],
+ "gate_rules": "Otomatik şartlar (çalışılan gün + öğrenilen kelime) tamamlanmalı. Sonra 4 test: konuşma ve yazma >=70/100, okuma >=80%, dinleme >=70%. Kalırsan 3 gün zayıf alana çalış, bir kez daha dene. Bölüm 3, 5 ve 8 sonunda EF SET.",
+ "chapters": [
+  {
+   "id": 1,
+   "title": "Solid Basics",
+   "tr": "Sağlam temel",
+   "weeks": "1-3",
+   "phase": "A",
+   "level": "A2",
+   "min_days": 15,
+   "vocab_target": 150,
+   "goal": "A1 boşluklarını kapat, şimdiki zamanları hatasız kullan, kendini ve işini 2 dakika rahat anlat.",
+   "can_do": [
+    "Kendimi, ailemi ve işimi 2 dk anlatırım",
+    "Rutinimi ve şu an yaptıklarımı ayırırım",
+    "Basit sorular sorar, kısa cevap veririm"
+   ],
+   "grammar": [
+    "Tanılama testi (A1)",
+    "Present simple: 3. tekil -s, do/does",
+    "Present continuous ve simple farkı",
+    "a / an / the, this / that",
+    "Possessives: my, mine, 's",
+    "Sıklık zarfları, can / can't"
+   ],
+   "rules": [
+    "Her cevap en az 2 cümle: cevap + detay",
+    "Kısa cevapta be kısaltılmaz: Yes, it is",
+    "Türkçe yok, tarif et"
+   ],
+   "themes": [
+    "Kendini tanıt",
+    "İşin ve günün",
+    "Ailen",
+    "Evin ve mahallen",
+    "Hafta içi rutin",
+    "Hafta sonu rutini",
+    "Telefonundaki uygulamalar",
+    "Bu hafta ne yapıyorsun?",
+    "Sevdiğin yemekler",
+    "Ofiste / çalışırken"
+   ],
+   "speaking_topics": [
+    "Kendini tanıt",
+    "İşin ve günün",
+    "Ailen",
+    "Evin ve mahallen",
+    "Hafta içi rutin",
+    "Hafta sonu rutini",
+    "Telefonundaki uygulamalar",
+    "Bu hafta ne yapıyorsun?",
+    "Sevdiğin yemekler",
+    "Ofiste / çalışırken"
+   ],
+   "gate": {
+    "speaking": "2 dk: kendin ve rutinin",
+    "writing": "70 kelime: kendini tanıt",
+    "reading": "~120 kelime A2 metin, %80",
+    "listening": "3 dk klip, 5 soru, %70"
+   }
+  },
+  {
+   "id": 2,
+   "title": "Past & Stories",
+   "tr": "Geçmişi anlat",
+   "weeks": "4-6",
+   "phase": "A",
+   "level": "A2",
+   "min_days": 15,
+   "vocab_target": 350,
+   "goal": "Geçmişi akıcı anlat; düzensiz fiillerin en sık 60'ını otomatikleştir.",
+   "can_do": [
+    "Dünü ve hafta sonumu 3 dk anlatırım",
+    "Basit bir anımı başı-sonu olan hikâye yaparım",
+    "Yemek ve alışverişte derdimi anlatırım"
+   ],
+   "grammar": [
+    "Past simple (+ - ?), was / were",
+    "60 sık düzensiz fiil",
+    "ago, last, yesterday, then, after that",
+    "Countable / uncountable, some / any",
+    "much / many / a lot of / a few / a little",
+    "Soru kurma: tüm zamanlarda"
+   ],
+   "rules": [
+    "Her hikâyede en az 5 düzensiz fiil",
+    "Bağlaçlarla anlat: first, then, after that, finally",
+    "AI'ya her konuşmada 3 soru sen sor"
+   ],
+   "themes": [
+    "Dün ne yaptın?",
+    "Geçen hafta sonu",
+    "Çocukluğun",
+    "Unutamadığın bir yolculuk",
+    "İlk iş günün",
+    "Kötü bir gün",
+    "Bir restoran deneyimi",
+    "Online alışveriş sorunu",
+    "Bir film anlat",
+    "Geçen yıl neler değişti?"
+   ],
+   "speaking_topics": [
+    "Dün ne yaptın?",
+    "Geçen hafta sonu",
+    "Çocukluğun",
+    "Unutamadığın bir yolculuk",
+    "İlk iş günün",
+    "Kötü bir gün",
+    "Bir restoran deneyimi",
+    "Online alışveriş sorunu",
+    "Bir film anlat",
+    "Geçen yıl neler değişti?"
+   ],
+   "gate": {
+    "speaking": "3 dk: geçen hafta sonum",
+    "writing": "90 kelime: bir anı",
+    "reading": "~150 kelime metin, %80",
+    "listening": "3 dk klip, 6 soru, %70"
+   }
+  },
+  {
+   "id": 3,
+   "title": "Plans & Requests",
+   "tr": "Plan yap, rica et",
+   "weeks": "7-9",
+   "phase": "A",
+   "level": "A2+",
+   "min_days": 15,
+   "vocab_target": 600,
+   "goal": "Geleceği anlat, kibar rica et, karşılaştır. Bölüm sonunda EF SET #1 (hedef 40+).",
+   "can_do": [
+    "Planlarımı ve tahminlerimi söylerim",
+    "Kibarca rica eder, öneri yaparım",
+    "İki şeyi karşılaştırıp tercih bildiririm"
+   ],
+   "grammar": [
+    "going to / will / present continuous (gelecek)",
+    "would like, want to",
+    "can / could / may (rica, izin)",
+    "Comparatives / superlatives, as … as",
+    "Zarflar (-ly), edatlar (hareket)",
+    "Imperatives ve Let's"
+   ],
+   "rules": [
+    "Her rica could / would ile",
+    "Her karşılaştırmada bir gerekçe: … because …",
+    "Haftalık 1 telefon / toplantı rol yapma"
+   ],
+   "themes": [
+    "Gelecek ayki planların",
+    "Tatil planla",
+    "Otel / restoran rezervasyonu",
+    "Yol tarifi al-ver",
+    "Doktorda",
+    "İki telefonu karşılaştır",
+    "İş yerinde rica",
+    "Toplantı ayarlama",
+    "5 yıl sonra hayatın",
+    "Şehrin mi, başka şehir mi?"
+   ],
+   "speaking_topics": [
+    "Gelecek ayki planların",
+    "Tatil planla",
+    "Otel / restoran rezervasyonu",
+    "Yol tarifi al-ver",
+    "Doktorda",
+    "İki telefonu karşılaştır",
+    "İş yerinde rica",
+    "Toplantı ayarlama",
+    "5 yıl sonra hayatın",
+    "Şehrin mi, başka şehir mi?"
+   ],
+   "gate": {
+    "speaking": "3 dk: planım + bir rol yapma",
+    "writing": "110 kelime: rica e-postası",
+    "reading": "~180 kelime metin, %80",
+    "listening": "4 dk klip, 6 soru, %70"
+   }
+  },
+  {
+   "id": 4,
+   "title": "Experience & Work",
+   "tr": "Deneyimini anlat",
+   "weeks": "10-12",
+   "phase": "B",
+   "level": "B1",
+   "min_days": 15,
+   "vocab_target": 850,
+   "goal": "Present perfect'i oturt; iş deneyimini ve kariyerini anlat.",
+   "can_do": [
+    "Deneyimlerimi ever / never ile anlatırım",
+    "İş geçmişimi ve şimdiki görevlerimi anlatırım",
+    "Kural ve zorunlulukları açıklarım"
+   ],
+   "grammar": [
+    "Present perfect: ever, never, just, already, yet",
+    "for / since, PP ve past simple farkı",
+    "Past continuous (when / while)",
+    "used to",
+    "have to / must / should / don't have to",
+    "Reflexive pronouns"
+   ],
+   "rules": [
+    "Her konuşmada 5 present perfect cümlesi",
+    "Deneyim sorusuna cevap: Yes, I have + ne zaman (past)",
+    "İş konusunu her gün 1 cümleyle bağla"
+   ],
+   "themes": [
+    "Hiç … yaptın mı?",
+    "Kariyer hikâyen",
+    "Şu anki projen",
+    "Bir iş görüşmesi",
+    "Ekibin ve rollerin",
+    "İş yerindeki kurallar",
+    "Eskiden / şimdi",
+    "Zor bir müşteri",
+    "Öğrendiğin bir beceri",
+    "Bu hafta işte neler bitti?"
+   ],
+   "speaking_topics": [
+    "Hiç … yaptın mı?",
+    "Kariyer hikâyen",
+    "Şu anki projen",
+    "Bir iş görüşmesi",
+    "Ekibin ve rollerin",
+    "İş yerindeki kurallar",
+    "Eskiden / şimdi",
+    "Zor bir müşteri",
+    "Öğrendiğin bir beceri",
+    "Bu hafta işte neler bitti?"
+   ],
+   "gate": {
+    "speaking": "4 dk: kariyerim + iş görüşmesi rolü",
+    "writing": "130 kelime: iş e-postası",
+    "reading": "~220 kelime B1 metin, %80",
+    "listening": "4 dk klip, 7 soru, %70"
+   }
+  },
+  {
+   "id": 5,
+   "title": "Opinions & Conditions",
+   "tr": "Fikrini savun",
+   "weeks": "13-16",
+   "phase": "B",
+   "level": "B1",
+   "min_days": 20,
+   "vocab_target": 1150,
+   "goal": "Fikir belirt, gerekçelendir, koşul kur. Bölüm sonunda EF SET #2 (hedef 41+ = B1).",
+   "can_do": [
+    "Bir konuda fikrimi 2 gerekçeyle savunurum",
+    "Koşulları ve olasılıkları anlatırım",
+    "Plansız bir sohbete katılırım"
+   ],
+   "grammar": [
+    "Zero / first conditional, unless, as soon as",
+    "Defining relatives: who / which / that / where",
+    "Gerund / infinitive (enjoy -ing, decide to)",
+    "might / may (olasılık)",
+    "too / enough, so / such",
+    "Dolaylı sorular, quantifiers (both, neither…)"
+   ],
+   "rules": [
+    "Fikir kalıbı: I think … because … For example …",
+    "Karşı görüşü de söyle: On the other hand …",
+    "Haftada 1 kez 10 dk plansız sohbet"
+   ],
+   "themes": [
+    "Uzaktan çalışma iyi mi?",
+    "Sosyal medya",
+    "Para biriktirme",
+    "Sağlıklı yaşam",
+    "Teknoloji ve iş",
+    "Şehir mi köy mü?",
+    "Öneri ver: arkadaşın iş değiştirecek",
+    "Eğer piyango çıkarsa (first)",
+    "Yapay zekâ ve meslekler",
+    "Gelecek yıl hedeflerin"
+   ],
+   "speaking_topics": [
+    "Uzaktan çalışma iyi mi?",
+    "Sosyal medya",
+    "Para biriktirme",
+    "Sağlıklı yaşam",
+    "Teknoloji ve iş",
+    "Şehir mi köy mü?",
+    "Öneri ver: arkadaşın iş değiştirecek",
+    "Eğer piyango çıkarsa (first)",
+    "Yapay zekâ ve meslekler",
+    "Gelecek yıl hedeflerin"
+   ],
+   "gate": {
+    "speaking": "5 dk: tartışma, 2 gerekçe + karşı görüş",
+    "writing": "150 kelime: görüş yazısı",
+    "reading": "~250 kelime metin, %80",
+    "listening": "5 dk klip, 7 soru, %70"
+   }
+  },
+  {
+   "id": 6,
+   "title": "Fluency Bridge",
+   "tr": "Akıcılık köprüsü (B1+)",
+   "weeks": "17-20",
+   "phase": "C",
+   "level": "B1+",
+   "min_days": 20,
+   "vocab_target": 1450,
+   "goal": "Duraksamayı azalt; aktarma, edilgen ve hayali durumlarla konuşmayı zenginleştir.",
+   "can_do": [
+    "Birinin söylediğini aktarırım",
+    "Hayali durumları konuşurum",
+    "Süreçleri ve haberleri anlatırım"
+   ],
+   "grammar": [
+    "Second conditional",
+    "Passive: present / past simple",
+    "Reported speech (said, told, asked)",
+    "Past perfect",
+    "Present perfect continuous",
+    "Modals of deduction: must / might / can't; phrasal verbs (50 sık)"
+   ],
+   "rules": [
+    "Dolgu ifadeleri kullan: Let me think, The thing is …",
+    "4/3/2'de 2. turda daha az duraksama",
+    "Haftada 2 haber özeti (passive + reported)"
+   ],
+   "themes": [
+    "Haftanın haberi",
+    "Bir toplantıyı aktar",
+    "Ünlü bir ürün nasıl yapılır? (passive)",
+    "Başka bir ülkede yaşasaydın",
+    "Pişman olduğun karar",
+    "Bir dizinin olay örgüsü",
+    "Son zamanlarda ne yapıyorsun?",
+    "Bir problemi çöz",
+    "İş sürecini anlat",
+    "Tahmin oyunu: Kim olabilir?"
+   ],
+   "speaking_topics": [
+    "Haftanın haberi",
+    "Bir toplantıyı aktar",
+    "Ünlü bir ürün nasıl yapılır? (passive)",
+    "Başka bir ülkede yaşasaydın",
+    "Pişman olduğun karar",
+    "Bir dizinin olay örgüsü",
+    "Son zamanlarda ne yapıyorsun?",
+    "Bir problemi çöz",
+    "İş sürecini anlat",
+    "Tahmin oyunu: Kim olabilir?"
+   ],
+   "gate": {
+    "speaking": "5 dk: haber özeti + hayali durum",
+    "writing": "170 kelime: toplantı özeti",
+    "reading": "~300 kelime metin, %80",
+    "listening": "5 dk podcast, 8 soru, %70"
+   }
+  },
+  {
+   "id": 7,
+   "title": "Discussion & Persuasion",
+   "tr": "Tartış ve ikna et (B2)",
+   "weeks": "21-24",
+   "phase": "C",
+   "level": "B2",
+   "min_days": 20,
+   "vocab_target": 1750,
+   "goal": "Karmaşık fikirleri bağlaçlarla bağla; ikna et, pazarlık yap, yumuşat.",
+   "can_do": [
+    "Bir konuda artı-eksi tartışırım",
+    "Toplantıda fikrimi kibarca savunur, itiraz ederim",
+    "Geçmişteki farklı ihtimalleri konuşurum"
+   ],
+   "grammar": [
+    "Third conditional, mixed (temel)",
+    "wish / if only",
+    "Non-defining relatives",
+    "Passive (tüm zamanlar), have something done",
+    "Future continuous / perfect",
+    "although, despite, however, whereas; hedging"
+   ],
+   "rules": [
+    "Her fikirde bağlaç: However / Although / Whereas",
+    "Kesin konuşma yerine yumuşat: I'd say, It seems",
+    "Haftada 1 pazarlık rolü"
+   ],
+   "themes": [
+    "Maaş pazarlığı",
+    "Proje teklifini sun",
+    "Bir kararı eleştir (kibarca)",
+    "Keşke … (wish)",
+    "Farklı seçseydin (third)",
+    "Eğitim sistemi",
+    "İklim ve şehirler",
+    "Yapay zekâ düzenlenmeli mi?",
+    "Müşteri şikâyetini çöz",
+    "10 yıl sonra sektörün"
+   ],
+   "speaking_topics": [
+    "Maaş pazarlığı",
+    "Proje teklifini sun",
+    "Bir kararı eleştir (kibarca)",
+    "Keşke … (wish)",
+    "Farklı seçseydin (third)",
+    "Eğitim sistemi",
+    "İklim ve şehirler",
+    "Yapay zekâ düzenlenmeli mi?",
+    "Müşteri şikâyetini çöz",
+    "10 yıl sonra sektörün"
+   ],
+   "gate": {
+    "speaking": "6 dk: tartışma + pazarlık rolü",
+    "writing": "200 kelime: ikna edici e-posta",
+    "reading": "~400 kelime B2 metin, %80",
+    "listening": "6 dk podcast, 8 soru, %70"
+   }
+  },
+  {
+   "id": 8,
+   "title": "B2 Speaking Mastery",
+   "tr": "B2 konuşma ustalığı",
+   "weeks": "25-28",
+   "phase": "C",
+   "level": "B2",
+   "min_days": 20,
+   "vocab_target": 2000,
+   "goal": "Doğal ve akıcı konuş: geçmiş modallar, vurgu, deyimsel kalıplar. Bölüm sonunda EF SET #3 (hedef 51+).",
+   "can_do": [
+    "10 dk sunum yapar, sorulara cevap veririm",
+    "Geçmiş hakkında çıkarım ve eleştiri yaparım",
+    "Hikâyeyi canlı, doğal anlatırım"
+   ],
+   "grammar": [
+    "should have / might have / must have / can't have",
+    "Narrative tenses (past perfect continuous)",
+    "used to / be used to / get used to",
+    "Reported verbs: suggest, advise, refuse",
+    "Cleft: What I need is …, emphatic do",
+    "Participle clauses, would (geçmiş alışkanlık)"
+   ],
+   "rules": [
+    "Hikâyede en az 3 zaman bir arada",
+    "Her gün 3 yeni deyimsel kalıp",
+    "Haftada 1 kayıtlı sunum, kendi kaydını puanla"
+   ],
+   "themes": [
+    "10 dk iş sunumu",
+    "Bir krizi nasıl yönettin?",
+    "Geçmiş bir hatayı analiz et",
+    "Kültür farkları (Türkiye ve başka bir ülke)",
+    "Bir kitabı / filmi eleştir",
+    "Başarı nedir?",
+    "Bir değişikliği savun",
+    "Liderlik",
+    "Sahte iş görüşmesi (B2)",
+    "Serbest sohbet: 20 dk, plansız"
+   ],
+   "speaking_topics": [
+    "10 dk iş sunumu",
+    "Bir krizi nasıl yönettin?",
+    "Geçmiş bir hatayı analiz et",
+    "Kültür farkları (Türkiye ve başka bir ülke)",
+    "Bir kitabı / filmi eleştir",
+    "Başarı nedir?",
+    "Bir değişikliği savun",
+    "Liderlik",
+    "Sahte iş görüşmesi (B2)",
+    "Serbest sohbet: 20 dk, plansız"
+   ],
+   "gate": {
+    "speaking": "8 dk: sunum + soru-cevap",
+    "writing": "250 kelime: rapor / makale",
+    "reading": "~500 kelime B2 metin, %80",
+    "listening": "8 dk otantik podcast, 10 soru, %70"
+   }
+  }
+ ],
+ "program_html": "program.html",
+ "daily_new_words": {
+  "A": "10 kelime + 3 kalıp",
+  "B": "10 kelime + 3 kalıp",
+  "C": "8 kelime + 5 kalıp"
+ }
 }
