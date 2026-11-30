@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+.next/
+out/
+
+# Local secrets (NEVER commit API keys)
+.env
+.env.local
+.env*.local
+
+# macOS
+.DS_Store
+
+# Debug logs
+npm-debug.log*
